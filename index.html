@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>ブイプロオフ会クーポン</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;700;900&family=Montserrat:wght@800;900&display=swap">
+<style>
+/* 上：クーポン見本（画面幅に合わせて縮小）／下：入力欄と保存ボタン */
+:root{
+  --bg:#FBF4EC; --panel:#FFFFFF; --fg:#1C222E; --muted:#5A6070; --line:#EAD9C8;
+  --accent:#E8590C; --accent-ink:#FFFFFF; --focus:#C2410C;
+  --font:'Noto Sans JP',system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#17140F; --panel:#221E18; --fg:#F3ECE4; --muted:#B9AFA3; --line:#3A3229;
+  --accent:#FF7A2E; --accent-ink:#1A1208; --focus:#FFA066; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#17140F; --panel:#221E18; --fg:#F3ECE4; --muted:#B9AFA3; --line:#3A3229;
+  --accent:#FF7A2E; --accent-ink:#1A1208; --focus:#FFA066; color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font)}
+[hidden]{display:none!important}
+img{max-width:100%}
+.wrap{max-width:1080px;margin:0 auto;padding-block:28px 48px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  display:flex;flex-direction:column;gap:24px}
+h1{margin:0;font-size:22px;font-weight:900;text-wrap:balance}
+.lead{margin:4px 0 0;color:var(--muted);font-size:14px;line-height:1.7}
+.stage{width:100%;aspect-ratio:1200/630;max-width:100%;position:relative;overflow:hidden;border-radius:12px}
+.scaler{position:absolute;left:0;top:0;width:1200px;height:630px;transform-origin:0 0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;display:grid;gap:16px}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+label{font-size:13px;font-weight:700}
+input{font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg);min-height:44px;box-sizing:border-box;width:100%}
+input:focus-visible,button:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+button{font:inherit;font-weight:700;font-size:15px;min-height:44px;padding:0 20px;border-radius:10px;cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--fg)}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+button:disabled{opacity:.55;cursor:default}
+.status{font-size:14px;color:var(--muted)}
+
+/* ===== クーポン本体（固定デザイン・テーマに左右されない） ===== */
+.cp{width:1200px;height:630px;box-sizing:border-box;padding:40px;background-color:#FFF6EC;
+  background-image:linear-gradient(rgba(242,92,5,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(242,92,5,.06) 1px,transparent 1px);
+  background-size:32px 32px;display:flex;align-items:center;justify-content:center;font-family:'Noto Sans JP',sans-serif;color:#1C222E}
+.cp-card{position:relative;width:1120px;height:550px;display:flex;border-radius:24px;overflow:hidden;background:#FFFFFF;box-shadow:0 18px 44px rgba(200,74,10,.22)}
+.cp-left{position:relative;flex:0 0 800px;height:550px}
+.cp-band{position:absolute;left:0;top:0;width:800px;height:196px;display:block}
+.cp-head{position:absolute;left:56px;top:38px;display:flex;flex-direction:column;gap:14px}
+.cp-chips{display:flex;align-items:center;gap:10px}
+.chip{display:inline-flex;align-items:center;height:30px;padding:0 16px;border-radius:999px;font-weight:900}
+.chip-w{background:#FFFFFF;color:#E8590C;font-family:'Montserrat',sans-serif;font-size:12px;letter-spacing:.22em}
+.chip-g{background:#D9A93A;color:#FFFFFF;font-size:14px;letter-spacing:.08em;padding:0 14px}
+.cp-title{margin:0;font-size:40px;font-weight:900;line-height:1.2;letter-spacing:.04em;color:#FFFFFF}
+.cp-body{position:absolute;left:56px;right:56px;top:214px;display:flex;flex-direction:column;gap:6px}
+.cp-sub{font-size:22px;font-weight:900;letter-spacing:.08em}
+.cp-sub b{color:#E8590C;font-weight:900}
+.cp-big{display:flex;align-items:baseline;gap:10px}
+.big-o{color:#F25C05;font-weight:900;line-height:1.05}
+.free{align-self:center;display:inline-flex;align-items:center;height:40px;padding:0 16px;border-radius:999px;background:#D9A93A;color:#FFFFFF;font-family:'Montserrat',sans-serif;font-size:20px;font-weight:900;letter-spacing:.14em}
+.cp-rule{margin-top:6px;width:100%;border-top:2px dashed #F6CDB0}
+.cp-notes{margin-top:8px;display:flex;flex-direction:column;gap:4px;font-size:15px;font-weight:500;color:#4A5060}
+.cp-right{flex:1 1 auto;box-sizing:border-box;border-left:3px dashed rgba(255,255,255,.7);background:linear-gradient(160deg,#FF9A1F 0%,#F25C05 55%,#C84A0A 100%);color:#FFFFFF;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:40px 28px}
+.cp-word{font-family:'Montserrat',sans-serif;font-size:40px;font-weight:900;letter-spacing:.12em}
+.cp-codewrap{display:flex;flex-direction:column;align-items:center;gap:8px}
+.cp-codelabel{font-size:14px;font-weight:700;letter-spacing:.12em}
+.cp-code{box-sizing:border-box;min-width:220px;max-width:260px;text-align:center;padding:12px 16px;border-radius:12px;background:#FFFFFF;color:#E8590C;font-family:'Montserrat','Noto Sans JP',sans-serif;font-size:24px;font-weight:900;letter-spacing:.1em;line-height:1.3;word-break:break-all}
+.cp-show{font-size:14px;font-weight:700;text-align:center;line-height:1.7}
+.notch{position:absolute;left:779px;width:44px;height:44px;border-radius:50%;background:#FFF6EC}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+
+<div class="wrap">
+  <header>
+    <h1>ブイプロ オフ会クーポン</h1>
+    <p class="lead">下の欄に入力すると、クーポンにすぐ反映されます。できあがったら「画像で保存」でPNGをダウンロードできます。</p>
+  </header>
+
+  <div class="stage" id="stage">
+    <div class="scaler" id="scaler">
+      <div class="cp" id="coupon">
+        <div class="cp-card">
+          <div class="cp-left">
+            <svg class="cp-band" width="800" height="196" viewBox="0 0 800 196" aria-hidden="true">
+              <defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="0.6">
+                <stop offset="0" stop-color="#FF8A00"/><stop offset="0.55" stop-color="#F25C05"/><stop offset="1" stop-color="#C84A0A"/></linearGradient></defs>
+              <polygon points="0,0 800,0 800,153 0,196" fill="url(#g1)"/>
+              <polygon points="0,192 800,149 800,153 0,196" fill="#FFC94A"/>
+            </svg>
+            <div class="cp-head">
+              <div class="cp-chips"><span class="chip chip-w">OFF-KAI COUPON</span><span class="chip chip-g">参加者限定</span></div>
+              <p class="cp-title" id="o-title">ブイプロ オフ会 特別クーポン</p>
+            </div>
+            <div class="cp-body">
+              <span class="cp-sub">オフ会参加者だけの<b>特別特典</b></span>
+              <div class="cp-big">
+                <span class="big-o" style="font-size:140px">1</span>
+                <span style="font-size:52px;font-weight:900">回分</span>
+                <span class="big-o" style="margin-left:8px;font-size:112px;letter-spacing:.02em">無料</span>
+                <span class="free">FREE</span>
+              </div>
+              <span class="cp-rule"></span>
+              <div class="cp-notes"><span id="o-note1"></span><span id="o-note2"></span></div>
+            </div>
+          </div>
+          <div class="cp-right">
+            <span class="cp-word">COUPON</span>
+            <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12v8a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-8"/><rect x="2.5" y="7" width="19" height="5" rx="1"/><path d="M12 21V7"/><path d="M12 7c-1.5-3-5-3.5-5-1.2C7 7 9.5 7 12 7z"/><path d="M12 7c1.5-3 5-3.5 5-1.2C17 7 14.5 7 12 7z"/></svg>
+            <div class="cp-codewrap"><span class="cp-codelabel">クーポンコード</span><span class="cp-code" id="o-code"></span></div>
+            <span class="cp-show">お申込み時に<br>この画面をご提示ください</span>
+          </div>
+          <div class="notch" style="top:-22px"></div>
+          <div class="notch" style="bottom:-22px"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <form class="panel" id="form">
+    <div class="fields">
+      <div class="field"><label for="f-code">クーポンコード</label><input id="f-code" autocomplete="off" maxlength="20"></div>
+      <div class="field"><label for="f-title">見出し</label><input id="f-title" autocomplete="off" maxlength="24"></div>
+      <div class="field"><label for="f-note1">注意書き 1行目</label><input id="f-note1" autocomplete="off" maxlength="50"></div>
+      <div class="field"><label for="f-note2">注意書き 2行目</label><input id="f-note2" autocomplete="off" maxlength="50"></div>
+    </div>
+    <div class="actions">
+      <button type="button" class="primary" id="save">画像で保存（PNG）</button>
+      <button type="button" id="reset">最初の文面に戻す</button>
+      <span class="status" id="status" role="status"></span>
+    </div>
+  </form>
+
+  <section class="panel" id="out" hidden>
+    <p class="lead" style="margin:0">ダウンロードされない場合（スマホなど）は、下の画像を長押しして保存してください。</p>
+    <img id="out-img" alt="作成したクーポン画像" style="width:100%;border-radius:10px">
+  </section>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script>
+(function(){
+  var DEFAULTS={code:'購入日',title:'ブイプロ オフ会 特別クーポン',note1:'有効期限：なし　／　対象：2万円以内のオフ会1回分',note2:'利用条件：他の割引との併用不可'};
+  var KEY='offkai-coupon-v1';
+  var map={code:['f-code','o-code'],title:['f-title','o-title'],note1:['f-note1','o-note1'],note2:['f-note2','o-note2']};
+  var state={};
+  try{state=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){state={}}
+  Object.keys(DEFAULTS).forEach(function(k){ if(typeof state[k]!=='string') state[k]=DEFAULTS[k]; });
+
+  function render(){
+    Object.keys(map).forEach(function(k){ document.getElementById(map[k][1]).textContent=state[k]; });
+  }
+  function persist(){ try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){} }
+  Object.keys(map).forEach(function(k){
+    var input=document.getElementById(map[k][0]);
+    input.value=state[k];
+    input.addEventListener('input',function(){ state[k]=input.value; render(); persist(); });
+  });
+  render();
+
+  document.getElementById('form').addEventListener('submit',function(e){e.preventDefault()});
+  document.getElementById('reset').addEventListener('click',function(){
+    state=Object.assign({},DEFAULTS);
+    Object.keys(map).forEach(function(k){ document.getElementById(map[k][0]).value=state[k]; });
+    render(); persist(); setStatus('最初の文面に戻しました');
+  });
+
+  var stage=document.getElementById('stage'), scaler=document.getElementById('scaler');
+  function fit(){ scaler.style.transform='scale('+(stage.clientWidth/1200)+')'; }
+  fit(); window.addEventListener('resize',fit);
+  if(window.ResizeObserver) new ResizeObserver(fit).observe(stage);
+
+  var statusEl=document.getElementById('status');
+  function setStatus(t){ statusEl.textContent=t; }
+
+  var saveBtn=document.getElementById('save');
+  var out=document.getElementById('out'), outImg=document.getElementById('out-img');
+  saveBtn.addEventListener('click',function(){
+    if(!window.html2canvas){ setStatus('画像の準備に失敗しました。ページを開き直してください'); return; }
+    saveBtn.disabled=true; setStatus('画像を作っています…');
+    var prev=scaler.style.transform; scaler.style.transform='none';
+    var ready=(document.fonts&&document.fonts.ready)?document.fonts.ready:Promise.resolve();
+    ready.then(function(){
+      return html2canvas(document.getElementById('coupon'),{scale:2,backgroundColor:null,useCORS:true,logging:false});
+    }).then(function(canvas){
+      scaler.style.transform=prev; fit();
+      return new Promise(function(res){ canvas.toBlob(res,'image/png'); });
+    }).then(function(blob){
+      var safe=(state.code||'coupon').replace(/[\\\/:*?"<>|\s]+/g,'_');
+      var url=URL.createObjectURL(blob);
+      var a=document.createElement('a');
+      a.href=url; a.download='オフ会クーポン_'+safe+'.png';
+      document.body.appendChild(a); a.click(); a.remove();
+      outImg.src=url; out.hidden=false;
+      setStatus('ダウンロードしました');
+    }).catch(function(){
+      scaler.style.transform=prev; fit();
+      setStatus('保存できませんでした。もう一度押してください');
+    }).then(function(){ saveBtn.disabled=false; });
+  });
+})();
+</script>
+
+</body>
+</html>
