@@ -2779,7 +2779,7 @@ function render(focusId){
   function tgl(key,label,cls){var bt=btn('btn'+(cls?' '+cls:'')+(openP===key?' on':''),label+(openP===key?' ▴':' ▾'),function(){openP=openP===key?null:key;render();});bt.setAttribute('aria-expanded',openP===key?'true':'false');return bt;}
   if(editing){var et=btn('btn'+(showEdit?' on':''),'編集メニュー',function(){showEdit=!showEdit;render();});et.id='editTgl';et.setAttribute('aria-expanded',showEdit?'true':'false');tl.appendChild(et);}
   tl.appendChild(tgl('help','使い方'));
-  tl.appendChild(btn('btn','すべて開く',function(){closed={};fold={};saveFold();render();}));
+  tl.appendChild(btn('btn','すべて開く',function(){closed={};fold={};C.branches.forEach(function(b){b.items.forEach(function(it){if(it.videos)fold['V'+pk(it)]=true;});});saveFold();render();}));
   tl.appendChild(tgl('never','これだけは言わない','warn'));
   tl.appendChild(btn('btn memo','📝 フリーメモ',function(){memoShow(true);}));
   tl.appendChild(tgl('submit','田中さんに提出','main'));
@@ -2901,6 +2901,9 @@ function videoRow(it,arr,ii){
   var row=el('div','frow');
   var lf=el('div','leaf'+(it.k==='key'?' key':''));lf.appendChild(ed(el('span','txt',it.text),it,'text','ここに入力',it.id));if(editing)lf.appendChild(ctl(arr,ii));
   row.appendChild(lf);
+  var vk='V'+pk(it),vopen=!!fold[vk],vcnt=it.videos.length;
+  lf.appendChild(btn('fold'+(vopen?'':' off'),vopen?'−':String(vcnt),function(){fold[vk]=!vopen;saveFold();render();},vopen?'動画一覧を隠す':'動画一覧を表示（'+vcnt+'件）'));
+  if(!vopen)return row;
   var col=el('div','vkids');
   it.videos.forEach(function(v,vi){col.appendChild(videoLeaf(v,it.videos,vi));});
   if(editing){var ad=el('div','adds');ad.appendChild(btn(null,'＋見本動画',function(){var n={k:'video',text:'',url:'',id:nid()};change(function(){it.videos.push(n);},n.id);}));col.appendChild(ad);}
