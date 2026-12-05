@@ -91,9 +91,14 @@ svg.wires path{fill:none}
 .phase{position:relative;z-index:1;border-radius:12px;padding:12px 14px;color:#fff;text-align:left;width:100%}
 .phase.click{cursor:pointer}
 .phase .no{display:block;font-size:.85rem;letter-spacing:.06em;opacity:.92}
-.phase .t{display:block;font-weight:700;font-size:1.25rem;line-height:1.4;padding-right:28px}
+.phase .t{display:block;font-weight:700;font-size:1.25rem;line-height:1.4;padding-right:64px}
 .phase .aim{display:block;font-size:.92rem;line-height:1.55;margin-top:6px;opacity:.96}
-.phase .tog{position:absolute;top:8px;right:8px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(255,255,255,.22);color:inherit;font-size:1rem;cursor:pointer;line-height:1}
+.phase .tog{position:absolute;top:8px;right:8px;height:30px;padding:0 12px;border-radius:999px;border:1.5px solid rgba(255,255,255,.7);background:rgba(255,255,255,.2);color:inherit;font-size:.85rem;font-weight:700;cursor:pointer;line-height:1;white-space:nowrap}
+.phase .tog:hover{background:rgba(255,255,255,.35)}
+.hfold{margin-left:10px;height:28px;padding:0 12px;border-radius:999px;border:1.5px solid currentColor;background:var(--card);color:var(--p4);font-size:.85rem;font-weight:700;cursor:pointer;white-space:nowrap;vertical-align:middle}
+.hfold:hover{background:var(--p4s)}
+.grid .gh .hfold{float:right;margin-left:12px}
+.grid.shut{padding-bottom:12px}
 .phfoot{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
 .branch.g1 .phase{background:var(--p1)} .branch.g2 .phase{background:var(--p2)} .branch.g3 .phase{background:var(--p3)} .branch.g4 .phase{background:var(--p4)}
 :root[data-theme="dark"] .phase,:root[data-theme="dark"] .stage b{color:#141820}
@@ -301,6 +306,17 @@ svg.wires path{fill:none}
    "t": "自己紹介",
    "aim": "「この人なら話してみたい」と思ってもらう",
    "items": [
+    {
+     "k": "key",
+     "id": "rec",
+     "text": "「始める前に1つだけお伝えさせてください。今日のお話は、あとで内容を正しく振り返れるように、録画させていただきますね。よろしいでしょうか？」",
+     "subs": [
+      {
+       "k": "note",
+       "text": "録画忘れ防止：OKをもらったら、その場で録画ボタンを押す。録画が始まったのを画面で確かめてから自己紹介に入る"
+      }
+     ]
+    },
     {
      "k": "key",
      "text": "「まず僕の自己紹介からさせてください！」",
@@ -2685,7 +2701,10 @@ function plainLeaf(it,arr,ii){
 /* 切り返し一覧（横並び） */
 function gridLeaf(it,arr,ii){
   var g=el('div','leaf grid');it.cols=it.cols||[];
-  var h=el('div','gh');h.appendChild(ed(el('span',null,it.text),it,'text','一覧の名前',it.id));if(editing)h.appendChild(ctl(arr,ii));g.appendChild(h);
+  var gk='G'+pk(it),gs=!!fold[gk];if(gs)g.classList.add('shut');
+  var h=el('div','gh');h.appendChild(btn('hfold',gs?'表示 ▾（'+it.cols.length+'件）':'隠す ▴',function(e){e.stopPropagation();fold[gk]=!gs;saveFold();render();},gs?'一覧を表示する':'一覧を隠す'));
+  h.appendChild(ed(el('span',null,it.text),it,'text','一覧の名前',it.id));if(editing)h.appendChild(ctl(arr,ii));g.appendChild(h);
+  if(gs)return g;
   if(it.note||editing){var nt=el('div','gnote');nt.appendChild(el('b',null,'⚠ 注意'));nt.appendChild(ed(el('span',null,it.note||''),it,'note','注意（なければ空のまま）'));g.appendChild(nt);}
   var cs=el('div','gcols');
   it.cols.forEach(function(c,ci){
@@ -2707,6 +2726,7 @@ function gridLeaf(it,arr,ii){
   if(editing){var ac=el('div','adds');ac.style.alignSelf='center';ac.appendChild(btn(null,'＋断り文句',function(){var n={k:'key',text:'',id:nid(),subs:[]};change(function(){it.cols.push(n);},n.id);}));cs.appendChild(ac);}
   g.appendChild(cs);return g;
 }
+function isHdr(it){return it&&it.k==='key'&&/^【/.test(String(it.text||''));}
 function pk(it){return 'p'+(it.id||String(it.text||'').slice(0,24));}
 function plainRow(it,arr,ii){
   var row=el('div','frow');var lf=plainLeaf(it,arr,ii);row.appendChild(lf);
@@ -2826,7 +2846,7 @@ function render(focusId){
     if(b.g!==lastG){lastG=b.g;var st=el('div','stage '+b.g);var sg=C.stages[b.g];st.appendChild(ed(el('b',null,sg[0]),sg,0));st.appendChild(ed(el('span',null,sg[1]),sg,1));map.appendChild(st);}
     var br=el('div','branch '+b.g+(closed[bi]?' closed':''));
     var ph=el('div','phase');
-    var tog=btn('tog',closed[bi]?'＋':'−',function(){closed[bi]=!closed[bi];render();},closed[bi]?'開く':'閉じる');ph.appendChild(tog);
+    var tog=btn('tog',closed[bi]?'表示 ▾':'隠す ▴',function(e){if(e)e.stopPropagation();closed[bi]=!closed[bi];render();},closed[bi]?'この場面を表示する':'この場面を隠す');ph.appendChild(tog);
     if(!editing){ph.classList.add('click');ph.addEventListener('click',function(){closed[bi]=!closed[bi];render();});}
     ph.appendChild(ed(el('span','no',b.no),b,'no','番号'));ph.appendChild(ed(el('span','t',b.t),b,'t','場面の名前','b'+bi));ph.appendChild(ed(el('span','aim',b.aim),b,'aim','ねらい'));
     if(editing){
@@ -2837,7 +2857,17 @@ function render(focusId){
     }
     br.appendChild(ph);
     var lv=el('div','leaves');
+    var hHide=false;
     b.items.forEach(function(it,ii){
+      var lf,isH=isHdr(it);
+      if(isH)hHide=!!fold['H'+pk(it)];else if(hHide)return;
+      if(isH){var n0=lv.children.length;renderItem(it,ii);var hn=lv.children[n0];var hl=hn&&(hn.classList.contains('leaf')?hn:hn.querySelector('.leaf'));
+        if(hl){var cnt=0;for(var j=ii+1;j<b.items.length&&!isHdr(b.items[j]);j++)cnt++;var hk='H'+pk(it),sh=!!fold[hk];
+          var hb=btn('hfold',sh?'表示 ▾（'+cnt+'件）':'隠す ▴',function(e){e.stopPropagation();fold[hk]=!sh;saveFold();render();},sh?'下の項目を表示する':'下の項目を隠す');hl.appendChild(hb);}
+        return;}
+      renderItem(it,ii);
+    });
+    function renderItem(it,ii){
       var lf;
       if(it.k==='field'){lv.appendChild(fieldRow(it,b.items,ii));return;}
       if(it.k==='video'){lv.appendChild(videoLeaf(it,b.items,ii));return;}
@@ -2846,7 +2876,7 @@ function render(focusId){
       if(it.videos){lv.appendChild(videoRow(it,b.items,ii));return;}
       if(it.subs&&it.subs.length){lv.appendChild(plainRow(it,b.items,ii));return;}
       lv.appendChild(plainLeaf(it,b.items,ii));
-    });
+    }
     if(editing){
       var ad=el('div','adds');
       [['＋話すこと','talk'],['＋大事なセリフ','key'],['＋注意','note'],['＋ヒアリング項目','field'],['＋選択肢つき項目','choice'],['＋質問と答え','qa']].forEach(function(x){
