@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>動画</title>
+<style>
+html,body{margin:0;height:100%;background:#000;color:#fff;font-family:"Hiragino Sans","Yu Gothic",system-ui,sans-serif}
+body{display:flex;flex-direction:column}
+h1{margin:0;padding:10px 16px;font-size:16px;font-weight:700;color:#ddd}
+h1:empty{display:none}
+.v{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+video{max-width:100%;max-height:100%;background:#000}
+p{padding:24px;text-align:center}
+</style></head><body>
+<h1 id="t"></h1><div class="v" id="box"></div>
+<script>
+(function(){var F={"d7b5a5d3fc1fe504bbcec319ee948640": "media/d7b5a5d3fc1fe504bbcec319ee948640.mp4", "784e579a39359b8d798962f77e392fd2": "media/784e579a39359b8d798962f77e392fd2.mp4", "706efaf2799e192b67226bc4619a707e": "media/706efaf2799e192b67226bc4619a707e.jpg", "ee107a2a01041565e9288922e2e34c9b": "media/ee107a2a01041565e9288922e2e34c9b.jpg"};var q=new URLSearchParams(location.search);var id=q.get('v')||'',t=q.get('t')||'';
+document.getElementById('t').textContent=t;if(t)document.title=t;
+var box=document.getElementById('box');var f=F[id];
+if(!f){var p=document.createElement('p');p.textContent='この動画はまだ準備中です。少し待ってから開き直してください。';box.appendChild(p);return;}
+var v=document.createElement('video');v.src=f;v.controls=true;v.autoplay=true;v.playsInline=true;box.appendChild(v);})();
+</script></body></html>

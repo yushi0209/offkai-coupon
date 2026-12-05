@@ -2845,16 +2845,19 @@ function videoLeaf(it,arr,ii){
   th.appendChild(el('span','vplay','▶'));lf.appendChild(th);
   var info=el('div','vinfo');info.appendChild(ed(el('span','vt',it.text),it,'text','動画の名前',it.id));
   var url=(it.url||'').trim(),ok=url.indexOf('https://')===0;
-  if(local){var pb=btn('vbtn','▶ ここで再生',function(){openVideo(it.src,it.text);});info.appendChild(pb);}
+  var pl=null;if(local){pl=el('a','vbtn','▶ 別タブで再生 ↗');pl.href=playerUrl(it.src,it.text);pl.target='_blank';pl.rel='noopener';pl.title='動画だけのタブで開きます（画面共有に便利）';info.appendChild(pl);}
   else if(ok){var a=el('a','vbtn',hostLabel(url));a.href=url;a.target='_blank';a.rel='noopener';info.appendChild(a);}
   else if(!editing){info.appendChild(el('span','vnone','〔動画を準備中〕'));}
   if(editing&&!local){var ue=ed(el('span','vurl',it.url||''),it,'url','ここに動画のURLを貼る');info.appendChild(ue);}
   lf.appendChild(info);
   if(editing)lf.appendChild(ctl(arr,ii));
   if(!local&&ok){th.addEventListener('click',function(){window.open(url,'_blank','noopener');});th.classList.add('go');}
-  if(local){th.addEventListener('click',function(){openVideo(it.src,it.text);});th.classList.add('go');}
+  if(local&&pl){th.addEventListener('click',function(){pl.click();});th.classList.add('go');}
   return lf;
 }
+/* 動画は別タブの再生ページ（GitHub・動画だけ映る）で開く。画面共有で台本が映らないように */
+var PLAYER='https://yushi0209.github.io/offkai-coupon/talk-3dc38e92/player.html';
+function playerUrl(src,title){var m=/([0-9a-f]{32})/.exec(src||'');return PLAYER+'?v='+(m?m[1]:'')+'&t='+encodeURIComponent(title||'');}
 function openVideo(src,title){
   closeVideo();var ov=el('div','modal');ov.id='vmodal';ov.setAttribute('role','dialog');ov.setAttribute('aria-label',title||'動画');
   var box=el('div','mbox');var hd=el('div','mhead');hd.appendChild(el('b',null,title||''));hd.appendChild(btn('btn','閉じる',closeVideo));box.appendChild(hd);
