@@ -207,6 +207,21 @@ svg.wires path{fill:none}
 .ctl button{font-size:.85rem;min-width:28px;height:26px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg);cursor:pointer;line-height:1}
 .ctl button.del{color:var(--err)}
 .adds{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+/* 切り返し一覧：断り文句を横に並べ、その下に切り返しを縦に */
+.branch .leaf.grid{max-width:none;padding:12px 14px 14px;background:var(--p4s);border:2px solid var(--p4);font-size:1rem}
+.grid .gh{display:block;font-weight:700;font-size:1.12rem;color:var(--p4)}
+.grid .gnote{display:block;margin-top:6px;padding:6px 10px;border-radius:8px;background:var(--warns,var(--notes));border-left:6px solid var(--warn,var(--note));font-weight:700;font-size:.92rem}
+.grid .gnote b{color:var(--warn,var(--note));margin-right:6px}
+.grid .gcols{display:flex;gap:12px;align-items:stretch;margin-top:12px}
+.grid .gcol{flex:0 0 300px;width:300px;display:flex;flex-direction:column;gap:6px;background:var(--card);border:1.5px solid color-mix(in srgb,var(--p4) 40%,var(--line));border-radius:12px;padding:10px 10px 12px}
+.grid .gq{position:relative;font-weight:700;font-size:1.04rem;color:var(--fg);background:var(--p4s);border-radius:8px;padding:8px 10px;line-height:1.5}
+.grid .gq .gno{display:inline-block;min-width:1.6em;height:1.6em;line-height:1.6em;text-align:center;border-radius:999px;background:var(--p4);color:#fff;font-size:.82rem;margin-right:6px;vertical-align:1px}
+.grid .ga{position:relative;font-size:.95rem;line-height:1.6;padding:6px 8px 6px 22px;border-radius:8px}
+.grid .ga::before{content:"→";position:absolute;left:6px;top:6px;color:var(--p4);font-weight:700}
+.grid .ga.note{background:var(--notes);border:1.5px dashed var(--note)}
+.grid .ga.note::before{content:"!";color:var(--note)}
+.grid .gq:hover .ctl,.grid .gq:focus-within .ctl,.grid .ga:hover .ctl,.grid .ga:focus-within .ctl,.grid .gh:hover .ctl{opacity:1}
+.grid .gcol .adds{margin-top:auto;padding-top:4px}
 .adds button{font-size:.88rem;padding:4px 12px;border-radius:999px;border:1.5px dashed var(--muted);background:transparent;cursor:pointer}
 .editbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:16px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
 .editbar.dirty{border-color:var(--p2)}
@@ -2179,120 +2194,118 @@ svg.wires path{fill:none}
      ]
     },
     {
-     "k": "key",
-     "text": "【クロージングで出やすい断り文句】右が切り返し",
-     "subs": [
+     "k": "grid",
+     "id": "objgrid",
+     "text": "クロージング切り返し一覧（出やすい断り文句と切り返し）",
+     "note": "切り返しは押しつけない。まず受け止めて、理由を聞いてから答える。「必ず稼げる」「今決めないと損」とは言わない",
+     "cols": [
       {
-       "k": "note",
-       "text": "切り返しは押しつけない。まず受け止めて、理由を聞いてから答える。「必ず稼げる」「今決めないと損」とは言わない"
-      }
-     ]
-    },
-    {
-     "k": "key",
-     "text": "Q. 金額が高いです…",
-     "subs": [
-      {
-       "k": "talk",
-       "text": "「そうですよね、決して安い金額ではないですよね」（まず受け止める）"
+       "k": "key",
+       "text": "金額が高いです…",
+       "subs": [
+        {
+         "k": "talk",
+         "text": "「そうですよね、決して安い金額ではないですよね」（まず受け止める）"
+        },
+        {
+         "k": "talk",
+         "text": "「ちなみに、何と比べて高いと感じましたか？」（理由を聞く）"
+        },
+        {
+         "k": "talk",
+         "text": "「さっき〇〇さんは〔ヒアリングで聞いた、なりたい姿〕っておっしゃっていましたよね。そこに向けて、一人で手探りするより、このツールの使い方を学んだほうが近いと思うんですが、どうでしょうか？」"
+        },
+        {
+         "k": "talk",
+         "text": "「無理のあるお支払いはおすすめしません。〇〇さんに合う形かどうか、一緒に確認させてください」"
+        }
+       ]
       },
       {
-       "k": "talk",
-       "text": "「ちなみに、何と比べて高いと感じましたか？」（理由を聞く）"
+       "k": "key",
+       "text": "家族に相談したいです",
+       "subs": [
+        {
+         "k": "talk",
+         "text": "「もちろんです！ご家族の理解は、続けるためにもすごく大事です」"
+        },
+        {
+         "k": "talk",
+         "text": "「ご家族からは、どんなことを聞かれそうですか？今のうちに一緒に整理しておきましょう」"
+        },
+        {
+         "k": "talk",
+         "text": "「〇〇さんご自身は、やってみたい気持ちはありますか？」（本人の気持ちを確かめる）"
+        }
+       ]
       },
       {
-       "k": "talk",
-       "text": "「さっき〇〇さんは〔ヒアリングで聞いた、なりたい姿〕っておっしゃっていましたよね。そこに向けて、一人で手探りするより、このツールの使い方を学んだほうが近いと思うんですが、どうでしょうか？」"
+       "k": "key",
+       "text": "少し考えたいです",
+       "subs": [
+        {
+         "k": "talk",
+         "text": "「もちろんです。ちなみに、どのあたりを考えたいですか？」"
+        },
+        {
+         "k": "talk",
+         "text": "「お金のことですか？時間のことですか？それとも、自分にできるかどうかですか？」（引っかかりを一緒に探す）"
+        },
+        {
+         "k": "talk",
+         "text": "引っかかりが分かったら、右の切り返しを使う"
+        }
+       ]
       },
       {
-       "k": "talk",
-       "text": "「無理のあるお支払いはおすすめしません。〇〇さんに合う形かどうか、一緒に確認させてください」"
-      }
-     ]
-    },
-    {
-     "k": "key",
-     "text": "Q. 家族に相談したいです",
-     "subs": [
-      {
-       "k": "talk",
-       "text": "「もちろんです！ご家族の理解は、続けるためにもすごく大事です」"
+       "k": "key",
+       "text": "時間が取れるか不安です",
+       "subs": [
+        {
+         "k": "talk",
+         "text": "「さっき、〔ヒアリングで聞いた、副業に使える時間〕くらいあるっておっしゃっていましたよね」"
+        },
+        {
+         "k": "talk",
+         "text": "「AIに頼んでいる間は待つだけなので、電車の30分やお昼休みなど、細切れの時間で進められます」"
+        },
+        {
+         "k": "talk",
+         "text": "「講義も1本10分くらいなので、まとまった時間がなくても大丈夫です」"
+        }
+       ]
       },
       {
-       "k": "talk",
-       "text": "「ご家族からは、どんなことを聞かれそうですか？今のうちに一緒に整理しておきましょう」"
+       "k": "key",
+       "text": "続けられるか、挫折しないか不安です",
+       "subs": [
+        {
+         "k": "talk",
+         "text": "「その不安、すごく分かります。これまでに、続かなかったことはありますか？」（理由を聞く）"
+        },
+        {
+         "k": "talk",
+         "text": "「一人で止まらないように、質問は回数の制限なくできて、週に1回カズマルさんのライブもあります」"
+        },
+        {
+         "k": "talk",
+         "text": "「お手本どおりに作るやり方なので、何をすればいいか分からなくなることが少ないんです」"
+        }
+       ]
       },
       {
-       "k": "talk",
-       "text": "「〇〇さんご自身は、やってみたい気持ちはありますか？」（本人の気持ちを確かめる）"
-      }
-     ]
-    },
-    {
-     "k": "key",
-     "text": "Q. 少し考えたいです",
-     "subs": [
-      {
-       "k": "talk",
-       "text": "「もちろんです。ちなみに、どのあたりを考えたいですか？」"
-      },
-      {
-       "k": "talk",
-       "text": "「お金のことですか？時間のことですか？それとも、自分にできるかどうかですか？」（引っかかりを一緒に探す）"
-      },
-      {
-       "k": "talk",
-       "text": "引っかかりが分かったら、この下の切り返しを使う"
-      }
-     ]
-    },
-    {
-     "k": "key",
-     "text": "Q. 時間が取れるか不安です",
-     "subs": [
-      {
-       "k": "talk",
-       "text": "「さっき、〔ヒアリングで聞いた、副業に使える時間〕くらいあるっておっしゃっていましたよね」"
-      },
-      {
-       "k": "talk",
-       "text": "「AIに頼んでいる間は待つだけなので、電車の30分やお昼休みなど、細切れの時間で進められます」"
-      },
-      {
-       "k": "talk",
-       "text": "「講義も1本10分くらいなので、まとまった時間がなくても大丈夫です」"
-      }
-     ]
-    },
-    {
-     "k": "key",
-     "text": "Q. 続けられるか、挫折しないか不安です",
-     "subs": [
-      {
-       "k": "talk",
-       "text": "「その不安、すごく分かります。これまでに、続かなかったことはありますか？」（理由を聞く）"
-      },
-      {
-       "k": "talk",
-       "text": "「一人で止まらないように、質問は回数の制限なくできて、週に1回カズマルさんのライブもあります」"
-      },
-      {
-       "k": "talk",
-       "text": "「お手本どおりに作るやり方なので、何をすればいいか分からなくなることが少ないんです」"
-      }
-     ]
-    },
-    {
-     "k": "key",
-     "text": "Q. 自分にできるか自信がないです（年齢・パソコンが苦手）",
-     "subs": [
-      {
-       "k": "talk",
-       "text": "「センスや経験はいりません。お手本を見せて、AIに日本語で頼むやり方です」"
-      },
-      {
-       "k": "talk",
-       "text": "「パソコンが苦手な方には、スマホで始められるコースもあります」"
+       "k": "key",
+       "text": "自分にできるか自信がないです（年齢・パソコンが苦手）",
+       "subs": [
+        {
+         "k": "talk",
+         "text": "「センスや経験はいりません。お手本を見せて、AIに日本語で頼むやり方です」"
+        },
+        {
+         "k": "talk",
+         "text": "「パソコンが苦手な方には、スマホで始められるコースもあります」"
+        }
+       ]
       }
      ]
     }
@@ -2669,6 +2682,31 @@ function plainLeaf(it,arr,ii){
   if(editing){var cc=ctl(arr,ii);if(it.k==='talk'||it.k==='key'){cc.appendChild(btn(null,'＋→',function(){var n={k:'talk',text:'',id:nid()};change(function(){it.subs=it.subs||[];it.subs.push(n);fold[pk(it)]=false;},n.id);},'右に理由・補足を足す'));}lf.appendChild(cc);}
   return lf;
 }
+/* 切り返し一覧（横並び） */
+function gridLeaf(it,arr,ii){
+  var g=el('div','leaf grid');it.cols=it.cols||[];
+  var h=el('div','gh');h.appendChild(ed(el('span',null,it.text),it,'text','一覧の名前',it.id));if(editing)h.appendChild(ctl(arr,ii));g.appendChild(h);
+  if(it.note||editing){var nt=el('div','gnote');nt.appendChild(el('b',null,'⚠ 注意'));nt.appendChild(ed(el('span',null,it.note||''),it,'note','注意（なければ空のまま）'));g.appendChild(nt);}
+  var cs=el('div','gcols');
+  it.cols.forEach(function(c,ci){
+    var col=el('div','gcol');c.subs=c.subs||[];
+    var q=el('div','gq');q.appendChild(el('span','gno',String(ci+1)));q.appendChild(ed(el('span',null,c.text),c,'text','断り文句',c.id));
+    if(editing){var cc=el('span','ctl');
+      cc.appendChild(btn(null,'←',function(){if(ci>0)change(function(){var t=it.cols[ci-1];it.cols[ci-1]=c;it.cols[ci]=t;});},'左へ'));
+      cc.appendChild(btn(null,'→',function(){if(ci<it.cols.length-1)change(function(){var t=it.cols[ci+1];it.cols[ci+1]=c;it.cols[ci]=t;});},'右へ'));
+      cc.appendChild(btn('del','×',function(){change(function(){it.cols.splice(ci,1);});toast('消しました。⌘Z（Ctrl+Z）で戻せます');},'この断り文句を消す'));
+      q.appendChild(cc);}
+    col.appendChild(q);
+    c.subs.forEach(function(a,ai){var r=el('div','ga'+(a.k==='note'?' note':''));r.appendChild(ed(el('span',null,a.text),a,'text','切り返し',a.id));if(editing)r.appendChild(ctl(c.subs,ai));col.appendChild(r);});
+    if(editing){var ad=el('div','adds');
+      ad.appendChild(btn(null,'＋切り返し',function(){var n={k:'talk',text:'',id:nid()};change(function(){c.subs.push(n);},n.id);}));
+      ad.appendChild(btn(null,'＋注意',function(){var n={k:'note',text:'',id:nid()};change(function(){c.subs.push(n);},n.id);}));
+      col.appendChild(ad);}
+    cs.appendChild(col);
+  });
+  if(editing){var ac=el('div','adds');ac.style.alignSelf='center';ac.appendChild(btn(null,'＋断り文句',function(){var n={k:'key',text:'',id:nid(),subs:[]};change(function(){it.cols.push(n);},n.id);}));cs.appendChild(ac);}
+  g.appendChild(cs);return g;
+}
 function pk(it){return 'p'+(it.id||String(it.text||'').slice(0,24));}
 function plainRow(it,arr,ii){
   var row=el('div','frow');var lf=plainLeaf(it,arr,ii);row.appendChild(lf);
@@ -2803,6 +2841,7 @@ function render(focusId){
       var lf;
       if(it.k==='field'){lv.appendChild(fieldRow(it,b.items,ii));return;}
       if(it.k==='video'){lv.appendChild(videoLeaf(it,b.items,ii));return;}
+      if(it.k==='grid'){lv.appendChild(gridLeaf(it,b.items,ii));return;}
       if(it.k==='judge'){var jb=el('div','leaf judge');jb.id='judgeBox';if(editing)jb.appendChild(ctl(b.items,ii));paintJudge(jb);lv.appendChild(jb);return;}
       if(it.videos){lv.appendChild(videoRow(it,b.items,ii));return;}
       if(it.subs&&it.subs.length){lv.appendChild(plainRow(it,b.items,ii));return;}
