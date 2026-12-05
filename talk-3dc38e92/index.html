@@ -1,0 +1,3192 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body><meta name="robots" content="noindex,nofollow"><title>AI動画編集 台本マップ</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap">
+<style id="page-style">
+/* 上から下へ：一番上に台本、左の幹から場面の札、札の右に話すことと入力欄。ヒアリングは＋で右へ枝分かれ */
+:root{
+  --bg:#f3f5f9; --card:#ffffff; --fg:#1d2330; --muted:#525b6c; --line:#c9d0dc;
+  --p1:#0f8a7e; --p1s:#e3f4f1; --p2:#c95c12; --p2s:#fcefe4; --p3:#4b55c9; --p3s:#eceefc; --p4:#c43a5b; --p4s:#fbe9ee;
+  --note:#7d620c; --notes:#fbf5df; --inp:#2b7a2f; --inps:#eef7ea; --ok:#2b7a2f; --err:#b3261e; --dz:#7b2cbf; --dzs:#f3e8fd;
+  --font:"BIZ UDPGothic","Hiragino Sans","Yu Gothic",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#141820; --card:#1d2330; --fg:#eceff5; --muted:#a3acbd; --line:#3a4354;
+  --p1:#4fc7b9; --p1s:#173430; --p2:#f0955a; --p2s:#3a2618; --p3:#9aa2ff; --p3s:#23264a; --p4:#f07a95; --p4s:#3d1d27;
+  --note:#e3c766; --notes:#2f2a17; --inp:#86d08a; --inps:#1b2e1d; --ok:#86d08a; --err:#ff8a80; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#141820; --card:#1d2330; --fg:#eceff5; --muted:#a3acbd; --line:#3a4354;
+  --p1:#4fc7b9; --p1s:#173430; --p2:#f0955a; --p2s:#3a2618; --p3:#9aa2ff; --p3s:#23264a; --p4:#f07a95; --p4s:#3d1d27;
+  --note:#e3c766; --notes:#2f2a17; --inp:#86d08a; --inps:#1b2e1d; --ok:#86d08a; --err:#ff8a80; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:17px;line-height:1.7;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px 64px}
+button,input,textarea,select{font:inherit;color:inherit}
+.wrap{max-width:none;margin:0}
+header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between;margin-bottom:18px}
+h1{margin:0;font-size:1.8rem;font-weight:700;text-wrap:balance}
+header p{margin:6px 0 0;color:var(--muted);font-size:1rem}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;font-size:.95rem}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:14px;height:14px;border-radius:3px;display:inline-block}
+.legend .n i{background:var(--notes);border:1.5px dashed var(--note)}
+.legend .f i{background:var(--inps);border:1.5px solid var(--inp)}
+.tools{display:flex;flex-wrap:wrap;gap:8px}
+.btn{font-size:.95rem;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer}
+.btn.main{background:var(--fg);color:var(--bg);border-color:var(--fg);font-weight:700}
+.btn.danger{color:var(--err);border-color:var(--err)}
+.btn:disabled{opacity:.45;cursor:default}
+button:focus-visible,textarea:focus-visible,input:focus-visible,select:focus-visible,[data-ed]:focus{outline:3px solid var(--p3);outline-offset:2px}
+.panel{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:16px 20px;margin-bottom:20px}
+.panel h2{margin:0 0 6px;font-size:1.25rem}
+.panel .sub{margin:0 0 12px;color:var(--muted);font-size:.95rem}
+.cust{border:2px solid var(--inp)}
+.cust .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px 18px}
+.cust label,.leaf.field label{display:block;font-size:.95rem;font-weight:700;color:var(--inp);margin-bottom:4px}
+.cust input{width:100%;padding:9px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg)}
+.who{padding:9px 0;color:var(--muted)}
+
+.topbar{position:relative;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.topbar h1{font-size:1.3rem}
+.btn.on{border-color:var(--fg);box-shadow:inset 0 0 0 1px var(--fg)}
+.btn.main.on{box-shadow:none;opacity:.9}
+.drawer{position:absolute;right:0;top:calc(100% + 6px);z-index:15;width:min(600px,100%);margin:0;box-shadow:0 12px 32px rgba(15,20,30,.18);max-height:min(70vh,640px);overflow:auto}
+.drawer.inbox{width:min(860px,100%)}
+.drawer.submit{border:2px solid var(--inp)}
+.drawer.never{border:2px solid var(--p4)}
+.drawer.never h2{color:var(--p4)}
+.neverlist{margin:0;padding-left:1.2em}
+.neverlist li{margin-bottom:6px}
+.btn.dirty{color:var(--p2);border-color:var(--p2);font-weight:700}
+.btn.warn{color:var(--p4);border-color:var(--p4);font-weight:700}
+.dhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:6px}
+.dhead h2{margin:0}
+.drawer .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px 16px;margin-bottom:12px}
+.drawer label{display:block;font-size:.95rem;font-weight:700;color:var(--inp);margin-bottom:4px}
+.drawer input{width:100%;padding:9px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg)}
+.drawer .acts{display:flex;flex-wrap:wrap;gap:8px}
+.saveerr{position:fixed;left:0;right:0;top:0;z-index:40;background:#c62828;color:#fff;font-weight:700;padding:12px 16px;text-align:center;font-size:1rem}
+.drawer h3.sh{margin:14px 0 8px;font-size:1.05rem}
+.drawer .frow{flex-direction:column;gap:10px}
+.drawer .leaf.field{background:var(--inps);border:2px solid var(--inp);width:100%;max-width:none;padding:10px 12px}
+.drawer .rcol{padding-left:22px;width:100%}
+.drawer .fold{display:none}
+.help{margin:0 0 12px;padding-left:1.2em}
+.help li{margin-bottom:4px}
+.inhead{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.canvas{position:relative;height:calc(100vh - 80px);min-height:420px;overflow:hidden;border:1.5px solid var(--line);border-radius:14px;cursor:grab;
+  background-color:var(--bg);background-image:radial-gradient(color-mix(in srgb,var(--muted) 28%,transparent) 1px,transparent 1.2px);background-size:22px 22px;margin-bottom:20px;overscroll-behavior:contain}
+.canvas.dragging{cursor:grabbing;user-select:none}
+:fullscreen .canvas{height:calc(100vh - 32px)}
+.map{position:absolute;left:0;top:0;transform-origin:0 0;display:flex;flex-direction:column;gap:22px;padding:4px 0 12px;width:max-content}
+svg.wires{position:absolute;inset:0;pointer-events:none;overflow:visible}
+svg.wires path{fill:none}
+.root{align-self:flex-start;background:var(--fg);color:var(--bg);border-radius:14px;padding:16px 24px;position:relative;z-index:1}
+.root b{display:block;font-size:1.4rem;font-weight:700;line-height:1.35}
+.root small{display:block;margin-top:2px;opacity:.85;font-size:.9rem}
+.stage{margin:18px 0 -4px 56px;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;position:relative;z-index:1}
+.stage b{font-size:1.2rem;font-weight:700;padding:3px 16px;border-radius:999px;color:#fff}
+.stage span{color:var(--muted);font-size:1rem}
+.stage.g1 b{background:var(--p1)} .stage.g2 b{background:var(--p2)} .stage.g3 b{background:var(--p3)} .stage.g4 b{background:var(--p4)}
+.branch{display:grid;grid-template-columns:250px max-content;align-items:start;gap:12px 52px;margin-left:56px}
+.phase{position:relative;z-index:1;border-radius:12px;padding:12px 14px;color:#fff;text-align:left;width:100%}
+.phase.click{cursor:pointer}
+.phase .no{display:block;font-size:.85rem;letter-spacing:.06em;opacity:.92}
+.phase .t{display:block;font-weight:700;font-size:1.25rem;line-height:1.4;padding-right:28px}
+.phase .aim{display:block;font-size:.92rem;line-height:1.55;margin-top:6px;opacity:.96}
+.phase .tog{position:absolute;top:8px;right:8px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(255,255,255,.22);color:inherit;font-size:1rem;cursor:pointer;line-height:1}
+.phfoot{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+.branch.g1 .phase{background:var(--p1)} .branch.g2 .phase{background:var(--p2)} .branch.g3 .phase{background:var(--p3)} .branch.g4 .phase{background:var(--p4)}
+:root[data-theme="dark"] .phase,:root[data-theme="dark"] .stage b{color:#141820}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .phase,:root:not([data-theme="light"]) .stage b{color:#141820}}
+.leaves{display:flex;flex-direction:column;align-items:flex-start;gap:9px;min-width:0}
+.leaf{position:relative;z-index:1;background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:8px 14px;max-width:680px;font-size:1.02rem;line-height:1.65}
+.branch.g1 .leaf{border-color:color-mix(in srgb,var(--p1) 45%,var(--line))}
+.branch.g2 .leaf{border-color:color-mix(in srgb,var(--p2) 45%,var(--line))}
+.branch.g3 .leaf{border-color:color-mix(in srgb,var(--p3) 45%,var(--line))}
+.branch.g4 .leaf{border-color:color-mix(in srgb,var(--p4) 45%,var(--line))}
+.leaf.key{font-weight:700;font-size:1.08rem}
+.branch.g1 .leaf.key{background:var(--p1s)} .branch.g2 .leaf.key{background:var(--p2s)} .branch.g3 .leaf.key{background:var(--p3s)} .branch.g4 .leaf.key{background:var(--p4s)}
+.branch .leaf.note{background:var(--notes);border:1.5px dashed var(--note)}
+.leaf.note .tag{font-weight:700;color:var(--note);font-size:.88rem;margin-right:6px}
+.leaf .q{display:block;font-weight:700}
+.leaf .a{display:block;color:var(--muted)}
+.branch.closed .leaves{display:none}
+
+/* ヒアリング：＋で右に広がる枝 */
+.frow{display:flex;align-items:flex-start;gap:44px}
+.branch .leaf.field{background:var(--inps);border:2px solid var(--inp);width:380px;max-width:100%;padding:10px 12px}
+.ftop{display:flex;align-items:flex-start;justify-content:space-between;gap:6px}
+.fline,.kbox{display:flex;align-items:flex-start;gap:6px}
+.leaf.field textarea,.kbox textarea{flex:1;min-width:0;resize:none;overflow:hidden;padding:7px 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--card);line-height:1.55;min-height:2.4em}
+.plus{flex:0 0 auto;width:34px;height:34px;border-radius:50%;border:0;background:var(--inp);color:var(--card);font-size:1.2rem;font-weight:700;cursor:pointer;line-height:1}
+.plus{width:auto;min-width:44px;height:34px;padding:0 10px;border-radius:999px;font-size:.95rem;white-space:nowrap}
+.plus.down{background:var(--card);color:var(--inp);border:2px solid var(--inp)}
+.kbox{width:330px!important}
+.rcol,.subs{display:flex;flex-direction:column;gap:10px}
+.fold{position:absolute;right:-16px;top:50%;transform:translateY(-50%);z-index:2;min-width:30px;height:30px;padding:0 6px;border-radius:999px;border:2px solid var(--inp);background:var(--card);color:var(--inp);font-weight:700;font-size:.95rem;line-height:1;cursor:pointer}
+.fold.off{background:var(--inp);color:var(--card)}
+.branch .leaf.judge{width:560px;max-width:100%;border:3px solid var(--fg);background:var(--card);padding:12px 16px}
+.judge .jh{display:block;font-weight:700;font-size:.95rem;color:var(--muted)}
+.judge .jres{display:inline-block;font-size:1.35rem;font-weight:700;padding:4px 16px;border-radius:8px;color:#fff;margin:6px 0}
+.tleft{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+.jbadge{display:inline-flex;align-items:center;gap:8px;padding:5px 14px 5px 8px;border-radius:999px;border:0;color:#fff;cursor:pointer;font-size:.95rem;line-height:1.3}
+.jbadge .jl{font-size:.85rem;opacity:.95}
+.jbadge .jg{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#fff;font-size:1.15rem;font-weight:700}
+.jbadge .jx{font-weight:700}
+.jbadge.ok{background:#2b7a2f}.jbadge.ok .jg{color:#2b7a2f}
+.jbadge.sub{background:#b26a00}.jbadge.sub .jg{color:#b26a00}
+.jbadge.fail{background:#c62828}.jbadge.fail .jg{color:#c62828}
+.jbadge.none{background:#6b7280}.jbadge.none .jg{color:#6b7280}
+.drawer.judge{border:2px solid var(--fg)}
+.jres.fail{background:#c62828}.jres.sub{background:#b26a00}.jres.ok{background:#2b7a2f}.jres.none{background:#6b7280}
+.judge .jt{display:block;font-weight:700;margin-top:6px}
+.judge ul{margin:2px 0 0;padding-left:1.3em}
+.branch .leaf.note{background:var(--warns);border:2px solid var(--warn);border-left:8px solid var(--warn);font-weight:700;color:var(--fg)}
+.leaf.note .tag{display:inline-block;background:var(--warn);color:#fff;border-radius:4px;padding:0 8px;margin-right:8px;font-size:.88rem;vertical-align:1px}
+.legend .n i{background:var(--warns)!important;border:2px solid var(--warn)!important}
+:root{--warn:#c62828;--warns:#ffecea}
+:root[data-theme="dark"]{--warn:#e5534b;--warns:#3d1b1b}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--warn:#e5534b;--warns:#3d1b1b}}
+.branch .subs .leaf.field{width:360px}
+.ask{display:block;font-weight:700;color:var(--fg);font-size:1rem;line-height:1.55;margin-bottom:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 8px}
+.chip{font-size:.92rem;padding:4px 12px;border-radius:999px;border:1.5px solid var(--inp);background:var(--card);color:var(--inp);cursor:pointer;line-height:1.5}
+.chip.on{background:var(--inp);color:var(--card);font-weight:700}
+.leaf.video{display:flex;align-items:center;gap:12px;padding:6px 10px 6px 6px}
+.vthumb{position:relative;flex:0 0 auto;width:64px;height:64px;border-radius:8px;overflow:hidden;background:var(--fg);display:grid;place-items:center}
+.vthumb.go{cursor:pointer}
+.vthumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.85}
+.vplay{position:relative;color:#fff;font-size:1.1rem;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+.vinfo{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0}
+.vt{font-weight:700}
+.vbtn{display:inline-block;font-size:.92rem;font-weight:700;padding:3px 14px;border-radius:999px;border:0;background:var(--p2);color:#fff;text-decoration:none;cursor:pointer}
+.vnone{font-size:.9rem;color:var(--muted)}
+.vurl{font-size:.85rem;color:var(--muted);word-break:break-all;max-width:440px}
+.modal{position:fixed;inset:0;z-index:30;background:rgba(10,12,18,.7);display:grid;place-items:center;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.mbox{background:var(--card);border-radius:14px;padding:12px;max-width:min(900px,100%);max-height:100%;display:flex;flex-direction:column;gap:8px}
+.mhead{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.mbox video{max-width:100%;max-height:78vh;border-radius:8px;background:#000}
+.x{flex:0 0 auto;width:26px;height:26px;margin-top:4px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--muted);cursor:pointer;line-height:1;font-size:.9rem}
+.vkids{display:flex;flex-direction:column;gap:6px}
+.vkids .leaf.video{width:360px;max-width:100%;padding:4px 8px 4px 4px;gap:10px}
+.vkids .vthumb{width:46px;height:46px}
+.vkids .vinfo{flex-direction:row;flex-wrap:wrap;align-items:center;gap:2px 10px}
+.kids{display:flex;flex-direction:column;gap:10px;padding-top:6px}
+.knode{display:flex;align-items:flex-start;gap:40px}
+.kbox{position:relative;z-index:1;width:280px;background:var(--inps);border:2px solid var(--inp);border-radius:12px;padding:6px}
+
+.never{margin-top:28px;border:2px solid var(--p4)}
+.never h2{color:var(--p4)}
+.never ul{margin:0;padding-left:1.2em;columns:2 320px;column-gap:32px}
+.never li{break-inside:avoid;margin-bottom:6px}
+.submit{margin-top:24px;border:2px solid var(--inp)}
+.submit .acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.msg{font-size:1rem;margin-top:8px}
+.msg.ok{color:var(--ok)} .msg.err{color:var(--err)}
+.inhead{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.list{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.item{border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.item>button{width:100%;text-align:left;background:none;border:0;padding:10px 14px;cursor:pointer;display:flex;flex-wrap:wrap;gap:4px 16px}
+.item .d{color:var(--muted);font-variant-numeric:tabular-nums}
+.item .c{font-weight:700}
+.item .body{padding:0 14px 12px}
+.item dl{display:grid;grid-template-columns:13em minmax(0,1fr);gap:6px 14px;margin:0}
+.item dt{color:var(--muted);font-size:.95rem}
+.item dd{margin:0;white-space:pre-wrap}
+.tree{margin:4px 0 0;padding-left:1.3em;list-style:"→ ";color:var(--inp)}
+.tree li{color:var(--fg)}
+
+/* 田中さんの直接編集 */
+.editing [data-ed]{border-radius:4px;cursor:text;min-width:1.5em;display:inline-block}
+.editing [data-ed]:hover{background:color-mix(in srgb,var(--p3) 12%,transparent)}
+.editing [data-ed]:empty::before{content:attr(data-ph);opacity:.5}
+.editing .phase [data-ed]:hover{background:rgba(255,255,255,.18)}
+.ctl{display:inline-flex;gap:3px;margin-left:8px;vertical-align:middle;opacity:0;transition:opacity .12s}
+.leaf:hover .ctl,.leaf:focus-within .ctl,li:hover .ctl,li:focus-within .ctl,.phase:hover .ctl,.phase:focus-within .ctl{opacity:1}
+@media (hover:none){.ctl{opacity:1}}
+.ctl button{font-size:.85rem;min-width:28px;height:26px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg);cursor:pointer;line-height:1}
+.ctl button.del{color:var(--err)}
+.adds{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+.adds button{font-size:.88rem;padding:4px 12px;border-radius:999px;border:1.5px dashed var(--muted);background:transparent;cursor:pointer}
+.editbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:16px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
+.editbar.dirty{border-color:var(--p2)}
+.editbar .state{font-weight:700}
+.editbar.dirty .state{color:var(--p2)}
+.bargroup{display:flex;flex-wrap:wrap;gap:6px}
+.pubmsg{width:100%;font-size:.95rem;color:var(--muted)}
+.pubmsg:empty{display:none}
+.gsel{font-size:.85rem;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--fg);padding:2px 4px}
+.zoombadge{display:none!important}
+.zoomctl{position:fixed;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:20;display:flex;align-items:center;gap:6px;background:var(--card);border:1.5px solid var(--line);border-radius:999px;padding:5px 8px;box-shadow:0 6px 18px rgba(15,20,30,.15)}
+.zoomctl button{min-width:36px;height:36px;border-radius:999px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-size:1.05rem;font-weight:700;padding:0 10px}
+.zoomctl button.sm{font-size:.85rem;font-weight:400}
+.zoomctl input[type=range]{width:140px;accent-color:var(--p3)}
+.zoomctl .zv{min-width:52px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+.memopad{position:fixed;left:calc(16px + env(safe-area-inset-left,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:19;width:max-content;max-width:calc(100vw - 16px);background:var(--notes);border:2px solid var(--note);border-radius:14px;box-shadow:0 10px 28px rgba(15,20,30,.2);display:flex;flex-direction:column}
+.memopad .mh{display:flex;align-items:center;gap:8px;padding:8px 12px;font-weight:700;color:var(--note);cursor:move;touch-action:none;user-select:none;-webkit-user-select:none}
+.memopad.moving{opacity:.92;box-shadow:0 16px 40px rgba(15,20,30,.3)}
+.memopad .mh small{font-weight:400;font-size:.8rem;opacity:.8}
+.memopad .mh span{flex:1}
+.memopad .mh button{border:1px solid var(--note);background:transparent;color:var(--note);border-radius:999px;padding:2px 12px;cursor:pointer;font-size:.9rem}
+.memopad textarea{display:block;width:360px;min-width:220px;max-width:calc(100vw - 40px);margin:0 10px 10px;height:220px;min-height:90px;max-height:75vh;resize:both;border:1.5px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--card);line-height:1.6}
+.memopad .mn{margin:-4px 12px 10px;font-size:.85rem;color:var(--muted);max-width:340px}
+.memopad.min textarea,.memopad.min .mn{display:none}
+.btn.memo{border-color:var(--note);color:var(--note);font-weight:700}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 18px;border-radius:999px;z-index:20;font-size:.95rem;max-width:calc(100% - 32px)}
+
+.leaf.field.doubt{border-color:var(--dz);background:var(--dzs)}
+.leaf.field.doubt label,.leaf.field.doubt .ask{color:var(--dz)}
+.leaf.field.doubt .plus{background:var(--dz);border-color:var(--dz)}
+.leaf.field.doubt .chip{border-color:var(--dz);color:var(--dz)}
+.leaf.field.doubt .chip.on{background:var(--dz);color:#fff}
+.leaf.field.doubt .fold{border-color:var(--dz);color:var(--dz)}
+.leaf.field.doubt textarea{border-color:#c9a8ea}
+@media (max-width:760px){
+  body{font-size:16px}
+  .branch{grid-template-columns:minmax(0,1fr);margin-left:28px;gap:10px}
+  .stage{margin-left:28px}
+  .leaves{padding-left:22px;align-items:stretch}
+  .frow,.knode{flex-direction:column;gap:10px}
+  .kids,.vkids,.rcol{padding-left:22px}
+  .branch .subs .leaf.field{width:100%}
+  .branch .leaf.field,.kbox{width:100%}
+  .item dl{grid-template-columns:minmax(0,1fr)}
+}
+</style>
+
+<div id="app"></div>
+
+<script type="application/json" id="content">
+{
+ "title": "AI動画編集 トーク台本マップ",
+ "root": "AI動画編集 トーク台本",
+ "rootSub": "ブイプロNEXT",
+ "stages": {
+  "g1": [
+   "導入",
+   "話を聞いて、ワクワクしてもらう"
+  ],
+  "g2": [
+   "興味",
+   "「何それ！？」から「AI動画編集、ヤバい」へ"
+  ],
+  "g3": [
+   "納得",
+   "学ぶ価値と、自分の1日を想像してもらう"
+  ],
+  "g4": [
+   "決断",
+   "商品説明から、クロージングへ"
+  ]
+ },
+ "branches": [
+  {
+   "g": "g1",
+   "no": "場面01",
+   "t": "自己紹介",
+   "aim": "「この人なら話してみたい」と思ってもらう",
+   "items": [
+    {
+     "k": "key",
+     "text": "「まず僕の自己紹介からさせてください！」",
+     "subs": [
+      {
+       "k": "note",
+       "text": "〔　〕は自分のことに置きかえる。「現役のAI動画クリエイター」は必ず言う"
+      },
+      {
+       "k": "note",
+       "text": "本当のことだけ話す。稼いだ金額は話さない。「担当としてずっとサポートします」とは言わない（ブイプロNEXTはサポーターがつかないため）"
+      }
+     ]
+    },
+    {
+     "k": "talk",
+     "text": "「現在、現役のAI動画クリエイターとして、企業さんのYouTube、Instagram、TikTok、要はSNSの動画を作ってマネタイズしています！」",
+     "subs": [
+      {
+       "k": "note",
+       "text": "本業がある人は、本業も言う（例：「平日は〔本業〕をしながら、」とつける）"
+      }
+     ]
+    },
+    {
+     "k": "talk",
+     "text": "「現在〔〇〇県〕に住んでいて、〔家族：例 妻と子ども1人〕と〔〇〕人暮らしです！」"
+    },
+    {
+     "k": "key",
+     "text": "「今日〇〇さんに、マジですごい副業ノウハウを教えられると思ってここに来てるんで、〇〇さんも真剣に聞いてください！」"
+    },
+    {
+     "k": "key",
+     "text": "「最高の時間にしましょう！よろしくお願いします！」"
+    }
+   ]
+  },
+  {
+   "g": "g1",
+   "no": "場面02",
+   "t": "今日の流れを伝える",
+   "aim": "安心して話を聞いてもらう",
+   "items": [
+    {
+     "k": "key",
+     "text": "「今日は何時まで大丈夫ですか？」"
+    },
+    {
+     "k": "field",
+     "id": "endtime",
+     "text": "終わりの時間"
+    },
+    {
+     "k": "key",
+     "text": "「じゃあ今日の流れとしては、〇〇さんにも僕と同じように、今から自己紹介とか、これまでどんな副業をやってきたかとかをざっくり話してもらって、そこから今日、僕が〇〇さんに超熱い副業指導をします！」",
+     "subs": [
+      {
+       "k": "note",
+       "text": "時間を聞いた後のこのセリフは固定。言い換えずにそのまま言う"
+      }
+     ]
+    },
+    {
+     "k": "key",
+     "text": "「で、今日僕が説明する副業を聞いてもらった上で、もしカズマルさんが今やってるスクールについても聞きたいって〇〇さんが言う場合は、スクールの案内もしますね！」",
+     "subs": [
+      {
+       "k": "note",
+       "text": "講座の案内もあることは、最初に必ず伝える（あとから急に売られた、と感じさせない）"
+      }
+     ]
+    },
+    {
+     "k": "key",
+     "text": "「ただ、誰にでも案内してるわけではないので、一応こちらで〇〇さんの状況とかを聞いた上で、案内に関しては審査を通過できた場合にさせてください！流れ、問題なさそうですか？」"
+    }
+   ]
+  },
+  {
+   "g": "g1",
+   "no": "場面03",
+   "t": "お客様の自己紹介",
+   "aim": "〇〇さんのことを知る",
+   "items": [
+    {
+     "k": "key",
+     "text": "「〇〇さんのことも、ざっくり教えてください！」",
+     "subs": [
+      {
+       "k": "note",
+       "text": "「広告のどこが気になりましたか？」は聞かない"
+      },
+      {
+       "k": "note",
+       "text": "1つずつ相づちを打ちながら聞く。家族や仕事の話は、あとで「〇〇さんの1日」に使う"
+      }
+     ]
+    },
+    {
+     "k": "field",
+     "id": "age",
+     "q": "「まず年齢から聞いてもいいですか？」",
+     "text": "年齢"
+    },
+    {
+     "k": "field",
+     "id": "job",
+     "q": "「今はどんなお仕事をされてるんですか？」",
+     "text": "お仕事（働き方）",
+     "opts": "正社員、アルバイト、契約社員、専業主婦、無職、自営業、学生",
+     "subs": [
+      {
+       "k": "field",
+       "id": "income_now",
+       "q": "「今どのくらい稼いでいますか？」",
+       "text": "今の月収（審査の判定に使う。専業主婦の方は、旦那さんのお仕事の話から、ご家庭の収入を目安で選ぶ）",
+       "opts": "月8万円以下、月8〜20万円、月20〜40万円、月40万円以上"
+      },
+      {
+       "k": "field",
+       "id": "income_goal",
+       "q": "「月の収入は、どのくらいを目指していますか？」",
+       "text": "目指している月収"
+      },
+      {
+       "k": "field",
+       "id": "workdays",
+       "q": "「週何日働いていますか？」",
+       "text": "週の勤務日数",
+       "opts": "週1〜2、週3、週4、週5、週6〜7"
+      },
+      {
+       "k": "field",
+       "id": "worktime",
+       "q": "「何時から何時までの勤務ですか？」",
+       "text": "勤務時間"
+      },
+      {
+       "k": "field",
+       "id": "freelance",
+       "q": "「最終的には、フリーランスを目指していますか？」",
+       "text": "フリーランスを目指しているか",
+       "opts": "目指している、迷っている、目指していない",
+       "subs": [
+        {
+         "k": "field",
+         "id": "quitreason",
+         "q": "「今の職場をやめたい理由でもあるんですか？」",
+         "text": "今の職場をやめたい理由（「目指している」人だけ聞く）"
+        }
+       ]
+      },
+      {
+       "k": "field",
+       "id": "savings",
+       "q": "「今は、貯金で生活されている感じですか？」",
+       "text": "貯金（「無職」の人だけ聞く）",
+       "opts": "貯金あり、貯金なし"
+      }
+     ]
+    },
+    {
+     "k": "field",
+     "id": "area",
+     "q": "「今どちらに住んでいますか？」",
+     "text": "お住まい",
+     "subs": [
+      {
+       "k": "note",
+       "text": "聞いたら必ず、共感か褒めを1つ入れる（例：「地方だと、子どもさんを伸び伸び育てられそうで最高ですね！」）"
+      }
+     ]
+    },
+    {
+     "k": "field",
+     "id": "family",
+     "q": "「ご家族は何人で暮らしていますか？」",
+     "text": "ご家族（何人暮らし）",
+     "subs": [
+      {
+       "k": "field",
+       "id": "married",
+       "q": "「ご結婚はされていますか？」",
+       "text": "結婚",
+       "opts": "既婚、未婚"
+      },
+      {
+       "k": "field",
+       "id": "kids",
+       "q": "「お子さんはいらっしゃいますか？何人ですか？」",
+       "text": "お子さんの人数",
+       "opts": "なし、1人、2人、3人以上"
+      },
+      {
+       "k": "field",
+       "id": "care",
+       "q": "「ご家族の介護はされていますか？」",
+       "text": "介護",
+       "opts": "あり、なし"
+      }
+     ]
+    },
+    {
+     "k": "field",
+     "id": "other",
+     "q": "「これまでに、気になって調べた副業はありますか？」",
+     "text": "他の副業について",
+     "subs": [
+      {
+       "k": "field",
+       "id": "side_exp",
+       "q": "「これまでに、副業をやったことはありますか？」",
+       "text": "副業の経験（「あり」なら右へ深掘り）",
+       "opts": "あり、なし",
+       "subs": [
+        {
+         "k": "field",
+         "id": "side_what",
+         "q": "「何を、いつ頃やっていましたか？」",
+         "text": "やった副業と時期"
+        },
+        {
+         "k": "field",
+         "id": "side_result",
+         "q": "「成果は出ましたか？」",
+         "text": "成果が出たか",
+         "opts": "出た、出なかった",
+         "subs": [
+          {
+           "k": "field",
+           "id": "side_result_yes",
+           "q": "「どのくらい成果が出ましたか？」",
+           "text": "どのくらい出たか（出た人だけ）"
+          },
+          {
+           "k": "field",
+           "id": "side_result_no",
+           "q": "「なぜ成果が出なかったと思いますか？」",
+           "text": "出なかった理由（出なかった人だけ）"
+          }
+         ]
+        },
+        {
+         "k": "field",
+         "id": "side_learn",
+         "q": "「それは自分で勉強しましたか？それとも、誰かに教えてもらいましたか？」",
+         "text": "学び方",
+         "opts": "自分で勉強、教えてもらった"
+        },
+        {
+         "k": "field",
+         "id": "side_how",
+         "q": "「どういうふうにやれば、成果が出ると思いますか？」",
+         "text": "成果が出ると思うやり方"
+        }
+       ]
+      },
+      {
+       "k": "field",
+       "id": "seminar",
+       "q": "「ほかの副業の個別相談やセミナーに、参加したことはありますか？」",
+       "text": "個別相談・セミナーの参加（「あり」なら右へ深掘り）",
+       "opts": "あり、なし",
+       "subs": [
+        {
+         "k": "field",
+         "id": "sem_genre",
+         "q": "「どんな副業の相談やセミナーでしたか？」",
+         "text": "どんな副業のものか"
+        },
+        {
+         "k": "field",
+         "id": "sem_why",
+         "q": "「そもそも、なぜその話を聞こうと思ったんですか？」",
+         "text": "話を聞こうと思った理由"
+        },
+        {
+         "k": "field",
+         "id": "sem_learned",
+         "q": "「そこで、どんなことを教えてもらいましたか？」",
+         "text": "教えてもらったこと"
+        },
+        {
+         "k": "field",
+         "id": "sem_school",
+         "q": "「最後に、スクールの案内はありましたか？」",
+         "text": "スクールの案内",
+         "opts": "あった、なかった",
+         "subs": [
+          {
+           "k": "field",
+           "id": "sem_joined",
+           "q": "「そのスクールには入りましたか？」",
+           "text": "入ったか（案内があった人だけ）",
+           "opts": "入った、入らなかった",
+           "subs": [
+            {
+             "k": "field",
+             "id": "sem_notjoin",
+             "q": "「入らなかったのは、なぜですか？お金の面ですか？内容の面ですか？」",
+             "text": "入らなかった理由（入らなかった人だけ）",
+             "opts": "お金、内容、その他",
+             "subs": [
+              {
+               "k": "field",
+               "id": "sem_money",
+               "q": "「金額が合わなかった感じですか？それとも、今は大きなお支払いが難しい感じですか？」",
+               "text": "お金の理由（「お金」と答えた人だけ）",
+               "opts": "金額が合わなかった、今は大きな支払いが難しい"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "k": "field",
+       "id": "school",
+       "q": "「今、副業のスクールに入っていますか？前に入っていたことはありますか？」",
+       "text": "スクール（入っていたら右へ深掘り）",
+       "opts": "入っている、前に入っていた、入っていない",
+       "subs": [
+        {
+         "k": "field",
+         "id": "sc_name",
+         "q": "「何というスクールですか？」",
+         "text": "スクール名"
+        },
+        {
+         "k": "field",
+         "id": "sc_what",
+         "q": "「何を学ぶスクールですか？どういう方法で稼ぐものですか？」",
+         "text": "何のスクールか・稼ぎ方"
+        },
+        {
+         "k": "field",
+         "id": "sc_when",
+         "q": "「いつ頃入りましたか？」",
+         "text": "入った時期"
+        },
+        {
+         "k": "field",
+         "id": "sc_price",
+         "q": "「料金はいくらでしたか？」",
+         "text": "スクールの料金",
+         "opts": "30万円未満、30〜100万円、100万円以上"
+        },
+        {
+         "k": "field",
+         "id": "sc_paying",
+         "q": "「お支払いは、もう終わっていますか？」",
+         "text": "支払い状況",
+         "opts": "払い終わっている、分割・ローンで払っている、支払いが遅れている"
+        },
+        {
+         "k": "field",
+         "id": "sc_count",
+         "q": "「ほかにも入っているスクールはありますか？全部でいくつですか？」",
+         "text": "入っているスクールの数",
+         "opts": "これだけ、2つ、3つ以上"
+        },
+        {
+         "k": "field",
+         "id": "sc_money",
+         "q": "「お支払い、毎月けっこう大変じゃないですか？」",
+         "text": "お金の深掘り（分割・ローン中か、スクールが2つ以上の人だけ）",
+         "subs": [
+          {
+           "k": "note",
+           "text": "ここは「分割・ローンで払っている」「支払いが遅れている」人か、スクールが2つ以上の人だけ聞く。当てはまらない人には聞かない"
+          },
+          {
+           "k": "field",
+           "id": "sc_keepup",
+           "q": "「毎月のお支払いは、無理なく追いついていますか？」",
+           "text": "支払いは追いついているか",
+           "opts": "追いついている、きつい・遅れがある"
+          },
+          {
+           "k": "field",
+           "id": "sc_otherloan",
+           "q": "「スクール以外にも、カードのリボや借り入れはありますか？」",
+           "text": "スクール以外の借り入れ",
+           "opts": "なし、健全なローンだけ（奨学金・住宅・車・親など）、不健全な借り入れあり（消費者金融・リボ・情報商材ローン・投資詐欺）"
+          },
+          {
+           "k": "field",
+           "id": "sc_total",
+           "q": "「スクールの残りと合わせると、全部でだいたいどのくらいですか？」",
+           "text": "残りの支払いの合計",
+           "opts": "100万円未満、100万円以上"
+          },
+          {
+           "k": "field",
+           "id": "sc_life",
+           "q": "「毎月の生活は、問題なく回っていますか？」",
+           "text": "生活は回っているか",
+           "opts": "回っている、苦しい"
+          }
+         ]
+        },
+        {
+         "k": "field",
+         "id": "sc_support",
+         "q": "「サポートはどんな形ですか？」",
+         "text": "サポート体制"
+        },
+        {
+         "k": "field",
+         "id": "sc_feel",
+         "q": "「今受けてみて、どう思っていますか？」",
+         "text": "今の感想"
+        },
+        {
+         "k": "field",
+         "id": "sc_reason",
+         "q": "「スクールに入っている中で、ほかの副業や無料相談も受けているのは、なぜですか？」",
+         "text": "ほかの相談も受けている理由"
+        },
+        {
+         "k": "field",
+         "id": "sc_result",
+         "q": "「成果は出ましたか？」",
+         "text": "成果（かなり前に入った人に聞く）",
+         "opts": "出た、出なかった",
+         "subs": [
+          {
+           "k": "field",
+           "id": "sc_result_yes",
+           "q": "「どのくらい成果が出ましたか？」",
+           "text": "どのくらい出たか（出た人だけ）"
+          },
+          {
+           "k": "field",
+           "id": "sc_result_no",
+           "q": "「なぜ成果が出なかったと思いますか？」",
+           "text": "出なかった理由（出なかった人だけ）",
+           "subs": [
+            {
+             "k": "field",
+             "id": "sc_need",
+             "q": "「どういうサポートで、どういう内容だったら成果が出たと思いますか？」",
+             "text": "成果が出たと思うサポート・内容"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "k": "field",
+     "id": "reason",
+     "q": "「今回、なんで申し込んでくれたんですか？」",
+     "text": "申し込み理由",
+     "subs": [
+      {
+       "k": "field",
+       "id": "want",
+       "q": "「今、どんなことを求めていますか？」",
+       "text": "求めていること"
+      },
+      {
+       "k": "field",
+       "id": "become",
+       "q": "「どうなりたいですか？」",
+       "text": "なりたい姿"
+      },
+      {
+       "k": "field",
+       "id": "expect",
+       "q": "「今日の話に、何を期待して来てくれましたか？」",
+       "text": "期待していること"
+      }
+     ]
+    },
+    {
+     "k": "key",
+     "text": "「それなら、今日の話は絶対に役立てます！〇〇さんに合うやり方を、本気でお伝えしますね！」",
+     "subs": [
+      {
+       "k": "note",
+       "text": "申し込み理由を聞いたら、相手の言葉をくり返してから、熱量高く「絶対に役立てる」と伝える"
+      }
+     ]
+    },
+    {
+     "k": "field",
+     "id": "time",
+     "q": "「副業に使えそうな時間は、1日どのくらいありますか？」",
+     "text": "副業に使えそうな時間（朝・通勤・お昼休み・寝る前など）",
+     "subs": [
+      {
+       "k": "field",
+       "id": "wanttime",
+       "q": "「どんな時間にできたら嬉しいですか？」",
+       "text": "できたら嬉しい時間"
+      }
+     ]
+    },
+    {
+     "k": "field",
+     "id": "goal",
+     "q": "「副業で、どうなれたら最高ですか？」",
+     "text": "副業でなりたい姿"
+    },
+    {
+     "k": "field",
+     "id": "pc",
+     "text": "パソコンの有無・お店や会社をやっているか",
+     "subs": [
+      {
+       "k": "note",
+       "text": "お店・会社をやっている人には「自分のSNSの動画を作れるようになる」方向で話す"
+      }
+     ]
+    },
+    {
+     "k": "field",
+     "id": "doubt",
+     "text": "審査落ちか怪しい場合（ここは聞かない。話に出たときだけ右に入れる）",
+     "subs": [
+      {
+       "k": "field",
+       "id": "mental",
+       "text": "精神状態",
+       "opts": "問題なし、発言あり（通院なし）、発言あり（通院あり）",
+       "subs": [
+        {
+         "k": "field",
+         "id": "mental_detail",
+         "text": "具体的な内容（発言ありの場合）"
+        }
+       ]
+      },
+      {
+       "k": "field",
+       "id": "debt",
+       "text": "借金",
+       "opts": "なし、あり",
+       "subs": [
+        {
+         "k": "field",
+         "id": "debt_amount",
+         "text": "金額の合計（ありの場合。例：120万円）"
+        },
+        {
+         "k": "field",
+         "id": "debt_detail",
+         "text": "内訳（ありの場合。例：リボ50万円・消費者金融70万円・車のローン100万円）"
+        }
+       ]
+      },
+      {
+       "k": "note",
+       "text": "審査落ちかどうかを、自分で決めない。画面いちばん上の「審査判定」（A・B・C）に従う。年収や借金をいきなり聞かない（判定に足りない項目は、審査判定を押すと出る）。精神面や借金の話が出たら、上の「審査落ちか怪しい場合」に入れる。生活保護・自己破産・会話が成り立たない、と分かったときは、判定に関係なく田中さんに相談"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "g": "g2",
+   "no": "場面04",
+   "t": "ヤバいやり方がある",
+   "aim": "中身は言わずに「何それ！？」と思ってもらう",
+   "items": [
+    {
+     "k": "key",
+     "text": "「今回僕が紹介する副業は、副業において最強な要素が3つ揃っているんです！」"
+    },
+    {
+     "k": "talk",
+     "text": "「具体的に説明すると、」"
+    },
+    {
+     "k": "key",
+     "text": "1つ目「真似をすればいいので、誰にでも再現性が高いこと」",
+     "subs": [
+      {
+       "k": "talk",
+       "text": "「センスとか頭の良さとか、そんなものは必要ないです！」"
+      },
+      {
+       "k": "talk",
+       "text": "「必要なのは、指示する力と、それを実施する環境。それ以外は何一つ必要ないです！」"
+      }
+     ]
+    },
+    {
+     "k": "key",
+     "text": "2つ目「隙間時間で副業ができること」",
+     "subs": [
+      {
+       "k": "talk",
+       "text": "「今までは副業と言っても、結局は重労働じゃん、みたいなことが多かったのに対して、今回僕が紹介する副業は、マジで30分の時間を利用してスタートが切れるもの。」"
+      },
+      {
+       "k": "talk",
+       "text": "「例えば、電車の30分、お昼休み、会社での休憩、寝る前、ご飯を食べながら、トイレをしながらだって取り組むことができる！」"
+      }
+     ]
+    },
+    {
+     "k": "key",
+     "text": "3つ目「この業界自体がめちゃくちゃ市場規模がでかくて、熱い業界であること」",
+     "subs": [
+      {
+       "k": "talk",
+       "text": "「各業界には、やはり流行りと廃りがありますが、この業界自体は今後も流行るというか、なくてはならない業界です。」"
+      },
+      {
+       "k": "talk",
+       "text": "「なので、参入するならまさに今だと思う、というところです！」"
+      }
+     ]
+    },
+    {
+     "k": "key",
+     "text": "「今これ聞いてるだけでも、これが実際に本当なら、すごそうって思いませんか？」"
+    }
+   ]
+  },
+  {
+   "g": "g2",
+   "no": "場面05",
+   "t": "他の副業との違い",
+   "aim": "「他の副業は、自分には合わない」と納得してもらう",
+   "items": [
+    {
+     "k": "key",
+     "text": "「では次に、他の副業とは何が違うのかを説明します！」",
+     "subs": [
+      {
+       "k": "note",
+       "text": "ヒアリングで相手が興味を持っている副業・過去にやったことがある副業は、必ず具体的に話す。なぜ〇〇さんに合っていないのかを、〇〇さんの状況（使える時間・お金・目指していること）とつなげて、納得してもらう（場面03「他の副業について」の答えを見る）"
+      }
+     ]
+    },
+    {
+     "k": "talk",
+     "text": "〇〇さんが興味ある・やったことがある副業から先に話す。右に、副業ごとのデメリットと、稼ぐのが難しい理由",
+     "subs": [
+      {
+       "k": "note",
+       "text": "他の副業を全部否定しない。「向いている人もいますが、〇〇さんの〔時間・お金・目的〕だと、ここが合わないと思います」と伝える。数字は目安として話し、言い切らない"
+      }
+     ]
+    },
+    {
+     "k": "key",
+     "text": "その他の副業一覧",
+     "subs": [
+      {
+       "k": "key",
+       "text": "AI副業（AIで文章・画像・イラストを作って売る）",
+       "subs": [
+        {
+         "k": "talk",
+         "text": "誰でも簡単に始められる分、ライバルが一気に増えて、単価がどんどん下がっている"
+        },
+        {
+         "k": "talk",
+         "text": "AIで作ったものそのものには価値がつきにくい。買う側も「AIで作れるなら自分で作る」と思ってしまう"
+        },
+        {
+         "k": "talk",
+         "text": "「AIで月〇万」という教材が多く、実際に稼いでいるのは教える側、ということが多い"
+        }
+       ]
+      },
+      {
+       "k": "key",
+       "text": "インスタ運用（自分のアカウントを伸ばして稼ぐ）",
+       "subs": [
+        {
+         "k": "talk",
+         "text": "フォロワーが少ないうちは収入がほぼゼロ。お金になるまで半年〜1年以上かかることが多い"
+        },
+        {
+         "k": "talk",
+         "text": "伸びるかどうかは企画力・発信力・続ける力しだいで、誰でも同じように伸びるわけではない"
+        },
+        {
+         "k": "talk",
+         "text": "毎日の投稿・ストーリー・コメント返しなど、やることが多く、隙間時間だけでは回しにくい"
+        },
+        {
+         "k": "talk",
+         "text": "顔出しや、私生活を見せる発信が必要になることもある"
+        }
+       ]
+      },
+      {
+       "k": "key",
+       "text": "SNS運用代行（企業のSNSを代わりに運用する）",
+       "subs": [
+        {
+         "k": "talk",
+         "text": "一番難しいのは、企業に営業して契約を取ること。実績がないと、まず取れない"
+        },
+        {
+         "k": "talk",
+         "text": "フォロワーや売上などの結果を求められ、伸びないとすぐ解約される"
+        },
+        {
+         "k": "talk",
+         "text": "企画・撮影の調整・投稿・分析・報告まで仕事の範囲が広く、本業と両立しにくい"
+        },
+        {
+         "k": "talk",
+         "text": "動画が作れないと結局は外注することになり、外注費で利益が残りにくい"
+        }
+       ]
+      },
+      {
+       "k": "key",
+       "text": "物販・せどり（仕入れて売る）",
+       "subs": [
+        {
+         "k": "talk",
+         "text": "仕入れのお金が先に必要。売れ残ると在庫を抱えて赤字になる"
+        },
+        {
+         "k": "talk",
+         "text": "梱包・発送・保管の手間がかかり、家に置く場所もいる"
+        },
+        {
+         "k": "talk",
+         "text": "ライバルが多く、値下げ合戦になって利益が薄くなりやすい"
+        },
+        {
+         "k": "talk",
+         "text": "販売サイトの規約変更や、アカウント停止で、急に売れなくなることがある"
+        }
+       ]
+      },
+      {
+       "k": "key",
+       "text": "ポイ活・アンケート",
+       "subs": [
+        {
+         "k": "talk",
+         "text": "1件数円〜数十円がほとんどで、時給にすると数百円以下になりやすい"
+        },
+        {
+         "k": "talk",
+         "text": "時間を使っても、スキルや実績が何も残らない"
+        },
+        {
+         "k": "talk",
+         "text": "月数千円くらいが限界で、収入の柱にはならない"
+        }
+       ]
+      },
+      {
+       "k": "key",
+       "text": "ブログ・アフィリエイト",
+       "subs": [
+        {
+         "k": "talk",
+         "text": "検索で上の方に出るまで、半年〜1年以上、収入ゼロが続くことが多い"
+        },
+        {
+         "k": "talk",
+         "text": "検索結果にAIの答えが出るようになり、ブログまで読みに来る人が減っている"
+        },
+        {
+         "k": "talk",
+         "text": "大手のメディアや企業のサイトが強く、個人が勝ちにくい"
+        }
+       ]
+      },
+      {
+       "k": "key",
+       "text": "投資・FX・仮想通貨",
+       "subs": [
+        {
+         "k": "talk",
+         "text": "元のお金が減るリスクがある。働いて稼ぐ副業とは別物"
+        },
+        {
+         "k": "talk",
+         "text": "「必ず勝てる」という高額な教材や、投資詐欺が多い"
+        },
+        {
+         "k": "talk",
+         "text": "少ないお金で始めると、うまくいっても増える金額が小さい"
+        }
+       ]
+      },
+      {
+       "k": "key",
+       "text": "Webデザイン・プログラミング",
+       "subs": [
+        {
+         "k": "talk",
+         "text": "お仕事を取れるレベルになるまで、覚えることが多く、数か月〜1年かかることが多い"
+        },
+        {
+         "k": "talk",
+         "text": "初心者向けのお仕事は単価が低く、修正のやり取りも多い"
+        },
+        {
+         "k": "talk",
+         "text": "調べながら、まとまった時間でパソコンに向かう作業なので、隙間時間に向かない"
+        }
+       ]
+      },
+      {
+       "k": "key",
+       "text": "Webライター・データ入力",
+       "subs": [
+        {
+         "k": "talk",
+         "text": "初心者のライターは1文字0.5〜1円くらいが多く、データ入力は時給数百円になりやすい"
+        },
+        {
+         "k": "talk",
+         "text": "AIで代わりがきく作業なので、お仕事そのものが減ってきている"
+        }
+       ]
+      },
+      {
+       "k": "key",
+       "text": "普通の動画編集（AIを使わない）",
+       "subs": [
+        {
+         "k": "talk",
+         "text": "編集ソフトの操作を覚えるのに時間がかかり、1本仕上げるのに何時間もかかる"
+        },
+        {
+         "k": "talk",
+         "text": "まとまった時間でパソコンに向かう必要があり、隙間時間ではやりにくい"
+        },
+        {
+         "k": "talk",
+         "text": "始める人が増えて、初心者の単価が下がってきている"
+        },
+        {
+         "k": "talk",
+         "text": "だから、細かい作業はAIに任せるやり方をおすすめしている（場面07につなぐ）"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "g": "g2",
+   "no": "場面06",
+   "t": "カズマルさんと僕の想い",
+   "aim": "「この人たちの言うことなら信じられる」と思ってもらう",
+   "items": [
+    {
+     "k": "key",
+     "text": "「ここまで、いろんな副業の話をしてきましたが、ここからは少しだけ、僕たちの想いを話させてください！」",
+     "subs": [
+      {
+       "k": "note",
+       "text": "〔　〕は自分のことと、ヒアリングで聞いたことに置きかえる。相手の家族やなりたい姿に重ねて話す"
+      }
+     ]
+    },
+    {
+     "k": "key",
+     "text": "①教える側ばかり儲かる副業の話が、本当に嫌",
+     "subs": [
+      {
+       "k": "talk",
+       "text": "「副業の世界って、高いお金を払ったのに、結局稼げるようになるのは教える側だけ、という話が本当に多いんです」"
+      },
+      {
+       "k": "talk",
+       "text": "「〇〇さんも、さっき〔ヒアリングで出た副業・スクール・セミナーの話〕っておっしゃっていましたよね」"
+      },
+      {
+       "k": "talk",
+       "text": "「がんばろうとした人が、お金も時間も失って、副業そのものを嫌いになってしまう。それが本当に悔しいんです」"
+      }
+     ]
+    },
+    {
+     "k": "key",
+     "text": "②カズマルさんが動画編集を始めたきっかけ",
+     "subs": [
+      {
+       "k": "talk",
+       "text": "「僕に動画編集を教えてくれた、カズマルさんという方がいるんですが、カズマルさんが動画編集を始めたきっかけは、お母さんの病気でした」"
+      },
+      {
+       "k": "talk",
+       "text": "「お母さんの治療費を稼ぐために、動画編集を始めたんです」"
+      },
+      {
+       "k": "talk",
+       "text": "「お母さんは余命半年と言われていたのに、そこから10年以上、生きてくれたそうです」"
+      },
+      {
+       "k": "talk",
+       "text": "「動画編集が、カズマルさんにとって、大切な人を守る手段になったんです」"
+      },
+      {
+       "k": "note",
+       "text": "動画の中の金額は話さない。「カズマルさんが稼げたから〇〇さんも」とつなげない"
+      }
+     ]
+    },
+    {
+     "k": "key",
+     "text": "③カズマルさんが大事にしている言葉",
+     "subs": [
+      {
+       "k": "key",
+       "text": "「お金のためだけに、仕事をしてはいけない。相手のことを思って、愛のあるサポートをしなさい」"
+      },
+      {
+       "k": "talk",
+       "text": "「だから、教える側だけが儲かるようなことは、絶対にしたくないんです」"
+      }
+     ]
+    },
+    {
+     "k": "key",
+     "text": "④カズマルさんの、今回の新しい副業（AI動画編集）への想い",
+     "subs": [
+      {
+       "k": "talk",
+       "text": "「AIが出てきて、動画編集のやり方は大きく変わりました」"
+      },
+      {
+       "k": "talk",
+       "text": "「これまでは、まとまった時間がある人しかできなかった動画編集が、AIを使えば、隙間時間でもできるようになったんです」"
+      },
+      {
+       "k": "talk",
+       "text": "「だからカズマルさんは、本業や子育てで忙しくて、副業をあきらめていた人にこそ、このやり方を届けたいと思っています」"
+      },
+      {
+       "k": "talk",
+       "text": "「時間がない人でも、大切な人を守れる力をつけられる。それが、カズマルさんが今このやり方を広めている理由です」"
+      }
+     ]
+    },
+    {
+     "k": "key",
+     "text": "⑤僕自身の想い",
+     "subs": [
+      {
+       "k": "talk",
+       "text": "「僕も、〔教わる前の自分：例 本業だけで将来が不安だった〕ときに、カズマルさんのもとで動画編集を教わりました」"
+      },
+      {
+       "k": "talk",
+       "text": "「〔教わって変わったこと：例 家族との時間を減らさずに、収入の柱がもう1つできた〕」"
+      },
+      {
+       "k": "talk",
+       "text": "「今の自分があるのは、カズマルさんのおかげです。だから今度は僕が、〇〇さんに、本気でいいと思うやり方を伝えたいんです」"
+      },
+      {
+       "k": "note",
+       "text": "会社やスクールの名前は出さない。自分の話は本当のことだけ"
+      }
+     ]
+    },
+    {
+     "k": "key",
+     "text": "⑥目指しているのは「日本一、愛のあるスクール」",
+     "subs": [
+      {
+       "k": "talk",
+       "text": "「カズマルさんが目指しているのは、日本一、愛のあるスクールです」"
+      },
+      {
+       "k": "talk",
+       "text": "「副業で、自分や大切な人を守れる人を、1人でも多く増やしたい。それが僕たちの想いです」"
+      },
+      {
+       "k": "talk",
+       "text": "「〇〇さんにも、〔ヒアリングで聞いた、守りたい人・なりたい姿：例 お子さんとの時間を守りながら、収入を増やしたい〕を叶えてほしいと、本気で思っています！」"
+      }
+     ]
+    },
+    {
+     "k": "key",
+     "text": "「そんな想いで、今、僕たちが一番おすすめしているのが…」（場面07「それが…AI動画編集なんです！」へ）"
+    }
+   ]
+  },
+  {
+   "g": "g2",
+   "no": "場面07",
+   "t": "正体はAI動画編集",
+   "aim": "「AI動画編集、ヤバい！」と感じてもらう",
+   "items": [
+    {
+     "k": "key",
+     "text": "「それが…AI動画編集なんです！」",
+     "subs": [
+      {
+       "k": "note",
+       "text": "ここではまだブイプロNEXTの話をしない。「AIのツールを買う講座」に見せない。やり方は流れのイメージだけ伝え、細かい手順までは話さない"
+      }
+     ]
+    },
+    {
+     "k": "key",
+     "text": "①そもそもAI動画編集とは",
+     "subs": [
+      {
+       "k": "talk",
+       "text": "「AI動画編集というのは、動画を作るときの細かい作業を、AIにお願いして作ってもらうやり方です」"
+      },
+      {
+       "k": "talk",
+       "text": "「これまでの動画編集は、編集ソフトを使って、カット・テロップ・BGM・効果音を、人が1つずつ手作業で入れていました」"
+      },
+      {
+       "k": "talk",
+       "text": "「それが今は、AIに『ここをカットして、テロップを入れて』と言葉で伝えるだけで、AIが作ってくれるんです」"
+      },
+      {
+       "k": "talk",
+       "text": "「人がやるのは、どんな動画にしたいかを決めてAIに伝えることと、できたものを確かめて直すことだけです」"
+      }
+     ]
+    },
+    {
+     "k": "talk",
+     "text": "②実際に作れる動画を見せる（右のボタンからすぐ開ける。いろんな種類を見せて「こんなのもAIで作れるんだ」と思ってもらう）",
+     "videos": [
+      {
+       "k": "video",
+       "text": "ショート動画",
+       "src": "media/784e579a39359b8d798962f77e392fd2.mp4",
+       "poster": "media/ee107a2a01041565e9288922e2e34c9b.jpg"
+      },
+      {
+       "k": "video",
+       "text": "広告の動画",
+       "src": "media/d7b5a5d3fc1fe504bbcec319ee948640.mp4",
+       "poster": "media/706efaf2799e192b67226bc4619a707e.jpg"
+      },
+      {
+       "k": "video",
+       "text": "YouTubeの長い動画",
+       "url": "https://youtu.be/BTGutHEOSd4"
+      },
+      {
+       "k": "video",
+       "text": "インタビューのショート動画",
+       "url": "https://www.youtube.com/shorts/qAH77oTgnZM"
+      },
+      {
+       "k": "video",
+       "text": "採用の動画",
+       "url": "https://www.tiktok.com/@sarasa_takenouchi/video/7441896639377296647"
+      },
+      {
+       "k": "video",
+       "text": "会社紹介の動画",
+       "url": ""
+      },
+      {
+       "k": "video",
+       "text": "インスタグラマーの動画",
+       "url": ""
+      },
+      {
+       "k": "video",
+       "text": "アニメーション",
+       "url": ""
+      },
+      {
+       "k": "video",
+       "text": "ゆっくり解説",
+       "url": ""
+      },
+      {
+       "k": "video",
+       "text": "作例1 あいさつ動画（縦）",
+       "url": "https://youtu.be/0PSPI0sGWs8"
+      },
+      {
+       "k": "video",
+       "text": "作例2 作例1と同じ素材を、白い帯のテロップで（縦）",
+       "url": "https://youtu.be/i-BxwHItFHQ"
+      },
+      {
+       "k": "video",
+       "text": "作例3 作例1と同じ素材を、言葉が積み上がる編集で（縦）",
+       "url": "https://youtu.be/rzmfBxzc_Ok"
+      },
+      {
+       "k": "video",
+       "text": "作例4 広告のショート動画（縦）",
+       "url": "https://youtu.be/XFbKB6UeIDA"
+      },
+      {
+       "k": "video",
+       "text": "作例5 自分の体験を語るショート（縦）",
+       "url": "https://youtu.be/5mGjvQ0GccU"
+      },
+      {
+       "k": "video",
+       "text": "作例6 図解たっぷりの解説ショート（縦）",
+       "url": "https://youtu.be/rpoRvy7gWVU"
+      },
+      {
+       "k": "video",
+       "text": "作例7 作例6と同じ素材を、白黒の雰囲気で（縦）",
+       "url": "https://youtu.be/tsYGBj9p7zk"
+      },
+      {
+       "k": "video",
+       "text": "作例8 作例9と同じ素材を、別の色で（縦）",
+       "url": "https://youtu.be/W6X3L77BMZ8"
+      },
+      {
+       "k": "video",
+       "text": "作例9 大きな文字が動くショート（縦）",
+       "url": "https://youtu.be/5gyZGQAEkuY"
+      },
+      {
+       "k": "video",
+       "text": "作例10 スクール紹介のショート・写真入り（縦）",
+       "url": "https://youtu.be/kp6udAPl2qM"
+      },
+      {
+       "k": "video",
+       "text": "作例11 作例5と同じ素材を、別の編集で（縦）",
+       "url": "https://youtu.be/2dR7HrnMVWU"
+      },
+      {
+       "k": "video",
+       "text": "作例12 会社紹介のショート（縦）",
+       "url": "https://youtu.be/p4lXqu3SSyg"
+      },
+      {
+       "k": "video",
+       "text": "作例16 作例1と同じ素材を、明朝体のテロップで（縦）",
+       "url": "https://youtu.be/srnoqMjCF-k"
+      },
+      {
+       "k": "video",
+       "text": "作例16 上の動画を横向きに（横）",
+       "url": "https://youtu.be/TqErMT-ynNs"
+      },
+      {
+       "k": "video",
+       "text": "作例17 チャットで動画編集を伝える広告（縦）",
+       "url": "https://youtu.be/ImwsIrTY0d8"
+      },
+      {
+       "k": "video",
+       "text": "作例18 セミナー告知・YouTube風（横）",
+       "url": "https://youtu.be/BaQxCaBlFI0"
+      },
+      {
+       "k": "video",
+       "text": "作例19 グリーンバックで撮った広告（縦）",
+       "url": "https://youtu.be/Sb_A8X5onRc"
+      },
+      {
+       "k": "video",
+       "text": "作例20 イベント告知の動画（横）",
+       "url": "https://youtu.be/F7gD8wJKS10"
+      }
+     ]
+    },
+    {
+     "k": "key",
+     "text": "③AI動画編集は、こんなに楽でハードルが低い",
+     "subs": [
+      {
+       "k": "talk",
+       "text": "「編集ソフトの難しい操作を、覚える必要がありません」"
+      },
+      {
+       "k": "talk",
+       "text": "「AIへのお願いは、普通の日本語でOK。LINEで人に頼むような感覚です」"
+      },
+      {
+       "k": "talk",
+       "text": "「普通の動画編集だと1本に何時間もかかる作業が、AIに頼めばぐっと短くなります」"
+      },
+      {
+       "k": "talk",
+       "text": "「センスがなくても、お手本の動画を見せて『これと同じ感じで』と頼めば、近いものが作れます」"
+      }
+     ]
+    },
+    {
+     "k": "key",
+     "text": "④使うAIは「Claude（クロード）」",
+     "subs": [
+      {
+       "k": "talk",
+       "text": "「使うのは、Claude（クロード）というAIです」"
+      },
+      {
+       "k": "talk",
+       "text": "「ChatGPTのように、会話でお願いできるAIです。日本語で話しかけるだけで、動画の編集作業を進めてくれます」"
+      },
+      {
+       "k": "talk",
+       "text": "「本格的に使うには、Claudeの有料プラン（毎月）が必要です」"
+      }
+     ]
+    },
+    {
+     "k": "key",
+     "text": "⑤実際にやるときの流れ",
+     "subs": [
+      {
+       "k": "talk",
+       "text": "「①お客さんから、素材の動画と、『こういう動画にしたい』という要望をもらいます」"
+      },
+      {
+       "k": "talk",
+       "text": "「②AIに、素材と一緒に『このお手本の動画みたいに、テロップと効果音を入れて』と伝えます」"
+      },
+      {
+       "k": "talk",
+       "text": "「③AIが作った動画を見て、『ここのテロップを大きく』『ここをカット』と、直してほしいところを伝えます」"
+      },
+      {
+       "k": "talk",
+       "text": "「④できあがったら、お客さんに納品します。この繰り返しです！」"
+      }
+     ]
+    },
+    {
+     "k": "key",
+     "text": "⑥さっきの3つの激アツポイントを、AI動画編集で復習",
+     "subs": [
+      {
+       "k": "key",
+       "text": "1つ目「真似をすればいいから、再現性が高い」",
+       "subs": [
+        {
+         "k": "talk",
+         "text": "「お手本の動画をAIに見せて、『これと同じ感じで』と頼むだけです」"
+        },
+        {
+         "k": "talk",
+         "text": "「センスや経験がなくても、お手本に近い動画が作れる。だから、誰がやっても同じように作れるんです」"
+        }
+       ]
+      },
+      {
+       "k": "key",
+       "text": "2つ目「隙間時間でできる」",
+       "subs": [
+        {
+         "k": "talk",
+         "text": "「AIに頼む → AIが作っている間は待つ → できたものを見て直しを伝える。この繰り返しです」"
+        },
+        {
+         "k": "talk",
+         "text": "「だから、電車の30分でAIに頼んで、お昼休みに確認して、寝る前に直して納品、みたいに、細切れの時間で進められるんです」"
+        }
+       ]
+      },
+      {
+       "k": "key",
+       "text": "3つ目「業界自体の市場規模がでかい」",
+       "subs": [
+        {
+         "k": "talk",
+         "text": "「動画広告に使われたお金は、1年で8,855億円。4年後には、約2倍になる見込みです（サイバーエージェント調べ）」"
+        },
+        {
+         "k": "talk",
+         "text": "「会社もお店も、YouTube・Instagram・TikTokで動画を出すのが当たり前になっています。動画を作ってほしい会社やお店は、これからもっと増えていきます」"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "k": "key",
+     "text": "「だから〇〇さんのやることは、細かい編集作業はすべてAIがやってくれるので、お客さんの『こうしたい』という要望をくみ取って、それをAIに指示するイメージです！」",
+     "subs": [
+      {
+       "k": "talk",
+       "text": "「お客さんの気持ちをくみ取ることと、AIが作った動画を確かめて直すことは、人にしかできません」"
+      },
+      {
+       "k": "talk",
+       "text": "「だからこそ、AIを使える人が、お仕事として頼まれるんです！」"
+      },
+      {
+       "k": "note",
+       "text": "「細かい編集作業はAIがやる」はOK。「AIが全部やってくれる」「何もしなくていい」とは言わない（要望をくみ取る・指示する・確かめて直すのは〇〇さん）"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "g": "g3",
+   "no": "場面08",
+   "t": "AI動画編集ツールなら作れる",
+   "aim": "「このツールを正しく使えば誰でも作れる。でも稼げるのは、使い方を体得して仕事を取りに行ける人」と分かってもらう",
+   "items": [
+    {
+     "k": "key",
+     "text": "「では、Claudeを使ったら誰でも動画編集ができるのかというと、それは全然違います！」",
+     "subs": [
+      {
+       "k": "talk",
+       "text": "「実際にClaudeに丸投げで動画を投げて、『動画編集して』と言っても、まともな動画はできません！」"
+      }
+     ]
+    },
+    {
+     "k": "key",
+     "text": "「ちょっとAIを触ったことがある人だと、すぐその理由に気づくんですね！」",
+     "subs": [
+      {
+       "k": "talk",
+       "text": "「そもそもAIというのは、使う人によって、性格や動きが全く違うんです！」"
+      },
+      {
+       "k": "talk",
+       "text": "「ですので、動画素人の人がAIに動画を丸投げしたところで、僕がさっき見せたような動画は、全くできないです！」"
+      }
+     ]
+    },
+    {
+     "k": "key",
+     "text": "「そこで、映像制作会社であるカズマルさんの会社が、これまで3,000万円以上の案件をこなしてきた動画編集の技術・ノウハウ・知識を、すべてAIに詰め込んで、Claudeで動画編集ツールを新たに作りました！」"
+    },
+    {
+     "k": "key",
+     "text": "「これを正しく使えば、チャットに指示をするだけで、先ほどのような動画はできます！」"
+    },
+    {
+     "k": "key",
+     "text": "「ですが、お金を稼げる人は、ちゃんとAI動画編集ツールの使い方を体得して、自分で仕事を探して、ちゃんと営業できる人だけです！」",
+     "subs": [
+      {
+       "k": "talk",
+       "text": "「お客さんが喜んでくれる動画を理解して、AIに指示できること！」"
+      },
+      {
+       "k": "talk",
+       "text": "「その自分の技術を活かして、仕事を取りに行けること！」"
+      }
+     ]
+    },
+    {
+     "k": "key",
+     "text": "例え話：イタリアの主婦と、修行したシェフ",
+     "subs": [
+      {
+       "k": "talk",
+       "text": "「イタリアの主婦の方は、家でおいしいパスタを作れますよね」"
+      },
+      {
+       "k": "talk",
+       "text": "「でも、レストランでお金を払ってもらえるのは、ちゃんと修行したシェフです」"
+      },
+      {
+       "k": "talk",
+       "text": "「違いは、お客さんが高いお金を払ってでも食べたいと思う作り方を、ちゃんと学んだかどうかです」"
+      },
+      {
+       "k": "talk",
+       "text": "「動画も同じで、お客さんは、ちゃんと学んだ人にお金を払って頼みたいんです」"
+      }
+     ]
+    },
+    {
+     "k": "key",
+     "text": "お客さんがお金を払うのは「売上や集客につながる動画」",
+     "subs": [
+      {
+       "k": "talk",
+       "text": "「お客さんは、『AIで作ったこと』にお金を払うわけではありません」"
+      },
+      {
+       "k": "talk",
+       "text": "「自分の『こうしたい』をくみ取って、見た人に伝わる動画にしてくれる人に、お金を払うんです」"
+      },
+      {
+       "k": "talk",
+       "text": "「カズマルさんは、そのAI動画編集のやり方と、お仕事の取り方を教えています」"
+      }
+     ]
+    },
+    {
+     "k": "key",
+     "text": "ちゃんと学んだ人は、これくらいのお仕事を取れている",
+     "subs": [
+      {
+       "k": "talk",
+       "text": "「これまでのブイプロの受講生が取れたお仕事の平均は、1本4万9,119円です（人によって違います）」"
+      },
+      {
+       "k": "talk",
+       "text": "1本目で「え、こんな動画できるの！？」→ お手本を見て作る → 練習のご依頼でフィードバック → 直して納品"
+      }
+     ]
+    },
+    {
+     "k": "key",
+     "text": "「だから〇〇さんも、このツールの使い方をちゃんと学べば、さっきのような動画が作れるようになっていきますよ！」",
+     "subs": [
+      {
+       "k": "note",
+       "text": "独学やほかのやり方は否定しない。「このツールを正しく使えば作れる」と前向きに伝える。「学べば必ず稼げる」とは言わない"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "g": "g3",
+   "no": "場面09",
+   "t": "〇〇さんの1日",
+   "aim": "自分の生活の中で、動画編集をしている姿を想像してもらう",
+   "items": [
+    {
+     "k": "key",
+     "text": "「ちょっと想像してみてください！〇〇さんが、AI動画編集でお仕事をもらえるようになった、ある1日です」",
+     "subs": [
+      {
+       "k": "note",
+       "text": "「1本5,000円のお仕事」をもらっている日の例で話す。ゆっくり間をとり、相手が頭の中で映像にできるくらい、場所・時間・動きを具体的に。〔　〕は場面03のヒアリングの答え（お仕事・勤務時間・ご家族・副業に使える時間・なりたい姿）に置きかえる"
+      },
+      {
+       "k": "note",
+       "text": "時間と金額は例。「必ずこうなる」とは言わない"
+      }
+     ]
+    },
+    {
+     "k": "key",
+     "text": "朝〔起きる時間：例 6時半〕　お客さんからのLINEで1日が始まる",
+     "subs": [
+      {
+       "k": "talk",
+       "text": "「朝起きてスマホを見ると、お客さんから『この前の動画、すごく好評でした！今週もお願いします』とLINEが届いています」"
+      },
+      {
+       "k": "talk",
+       "text": "「素材の動画と、『今回はこういう感じにしたい』という要望も一緒に届いています」"
+      },
+      {
+       "k": "talk",
+       "text": "「〔ご家族：例 お子さん〕を起こして、朝ごはんを食べて、いつもどおり〔お仕事：例 会社〕に向かいます」"
+      }
+     ]
+    },
+    {
+     "k": "key",
+     "text": "通勤の電車〔例：30分〕　AIにお願いする",
+     "subs": [
+      {
+       "k": "talk",
+       "text": "「電車に座ったら、スマホで素材の動画と要望を確認します」"
+      },
+      {
+       "k": "talk",
+       "text": "「AI動画編集ツールに、素材とお手本の動画を渡して、『このお手本みたいに、テロップと効果音を入れて』とチャットで頼みます」"
+      },
+      {
+       "k": "talk",
+       "text": "「ここまで10分くらい。あとはAIが作ってくれるので、〇〇さんは残りの時間、音楽を聴いていてもOKです」"
+      }
+     ]
+    },
+    {
+     "k": "key",
+     "text": "お昼休み〔例：15分〕　AIが作った動画をチェック",
+     "subs": [
+      {
+       "k": "talk",
+       "text": "「お弁当を食べながら、AIが作った動画を見てみると、もうほとんどできあがっています」"
+      },
+      {
+       "k": "talk",
+       "text": "「『ここのテロップをもう少し大きく』『この間はカット』と、気になったところだけAIに伝えます」"
+      },
+      {
+       "k": "talk",
+       "text": "「午後の仕事に戻っている間に、AIが直してくれます」"
+      }
+     ]
+    },
+    {
+     "k": "key",
+     "text": "夜〔例：子どもが寝たあとの20分〕　最終チェックして納品",
+     "subs": [
+      {
+       "k": "talk",
+       "text": "「仕事から帰って、〔ご家族〕とご飯を食べて、お風呂に入って。家族との時間は、いつもどおりです」"
+      },
+      {
+       "k": "talk",
+       "text": "「〔子どもが寝たあと／寝る前〕に、直った動画を最後に見て確認します」"
+      },
+      {
+       "k": "talk",
+       "text": "「問題なければ、お客さんにLINEで送って納品です」"
+      },
+      {
+       "k": "talk",
+       "text": "「すぐに『ありがとうございます！めちゃくちゃいいです！次もお願いします！』と返事が来て、5,000円のお仕事が1本完了です」"
+      }
+     ]
+    },
+    {
+     "k": "key",
+     "text": "「本業のある1日の中で、空いた時間だけで、1本終わっているんです」",
+     "subs": [
+      {
+       "k": "talk",
+       "text": "「電車10分＋お昼15分＋夜20分。合計で1時間かからないくらいです」"
+      },
+      {
+       "k": "talk",
+       "text": "「〔ヒアリングで聞いた、副業に使える時間〕があれば、十分できる働き方です」"
+      }
+     ]
+    },
+    {
+     "k": "key",
+     "text": "1か月後　本業とは別の収入が入る",
+     "subs": [
+      {
+       "k": "talk",
+       "text": "「これを週に〔例：3本〕続けたら、1か月で〔例：12本 × 5,000円 ＝ 6万円〕です」"
+      },
+      {
+       "k": "talk",
+       "text": "「月末に、本業のお給料とは別に、自分の力で稼いだお金が振り込まれているのを見る。この感覚は、本当にうれしいですよ」"
+      },
+      {
+       "k": "talk",
+       "text": "「慣れてきて、単価の高いお仕事も取れるようになると、同じ時間でも金額が上がっていきます」"
+      }
+     ]
+    },
+    {
+     "k": "key",
+     "text": "その先　〇〇さんのなりたい姿",
+     "subs": [
+      {
+       "k": "talk",
+       "text": "「そのお金で、〔ヒアリングで聞いた、なりたい姿：例 家族旅行に行く・子どもの習い事を増やす・貯金を増やす〕ができるようになっていきます」"
+      },
+      {
+       "k": "talk",
+       "text": "「しかも、本業を辞めなくても、家族との時間を削らなくても、です」"
+      }
+     ]
+    },
+    {
+     "k": "key",
+     "text": "「どうですか？〇〇さんの毎日の中で、イメージできましたか？」"
+    },
+    {
+     "k": "key",
+     "text": "「増えたお金と時間、何に使いたいですか？」"
+    },
+    {
+     "k": "field",
+     "id": "use",
+     "text": "増えたお金と時間の使い道"
+    },
+    {
+     "k": "talk",
+     "text": "お仕事の探し方や、応募の文の作り方まで教わる"
+    },
+    {
+     "k": "talk",
+     "text": "〔1本〇万円〕くらいのお仕事も目指せる"
+    },
+    {
+     "k": "key",
+     "text": "「改めて、AI動画編集やりたいと思いましたか？」"
+    },
+    {
+     "k": "field",
+     "id": "again",
+     "text": "AI動画編集をやりたいか",
+     "opts": "やりたい、迷っている、やりたくない",
+     "subs": [
+      {
+       "k": "note",
+       "text": "「やりたい」が出てから次へ進む。迷っている・やりたくないときは、気になっていることを聞いて、いちばん下の「よくある質問と切り返し」を使う"
+      }
+     ]
+    },
+    {
+     "k": "key",
+     "text": "「じゃあ、やる気マックスが10だとしたら、今どのぐらいですか？」"
+    },
+    {
+     "k": "field",
+     "id": "motivation",
+     "text": "やる気（10段階）",
+     "opts": "10、9、8、7、6、5以下",
+     "subs": [
+      {
+       "k": "field",
+       "id": "motivation_gap",
+       "q": "「10じゃないのは、何か気になっていることがありますか？」",
+       "text": "10にならない理由（気になっていること）"
+      }
+     ]
+    },
+    {
+     "k": "key",
+     "text": "「このやり方が合っていると思いました。一緒にがんばりましょう！」",
+     "subs": [
+      {
+       "k": "note",
+       "text": "学ぶ順番や講義の中身は話さない（入会後に知れば十分）"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "g": "g4",
+   "no": "場面10",
+   "t": "商品説明",
+   "aim": "「今日話したことを、この講座で全部学べる」と分かってもらう",
+   "items": [
+    {
+     "k": "key",
+     "text": "「今日話した内容をすべてカズマルさんが直接教えているスクールがブイプロなんですが、審査通過された方と希望される方には、『1人一度だけ』案内しているんですが、聞いてみたいですか？」",
+     "subs": [
+      {
+       "k": "note",
+       "text": "案内するのは、3つがそろった人だけ：①本気で副業をがんばりたい ②審査判定がC（審査落ち）ではない ③本人が講座の話を聞きたいと言った"
+      }
+     ]
+    },
+    {
+     "k": "key",
+     "text": "「じゃあ今から説明しますが、内容を聞いてもらって、〇〇さんが『めっちゃいいじゃん』って思えて、料金もいけるってなったら、その時は僕たちと一緒にがんばっていきましょう！」"
+    },
+    {
+     "k": "talk",
+     "text": "「ただ、内容を聞いて『全然よくないじゃん』ってなったら、絶対やらないほうがいいと思うので、その時はやらなくてOKです」"
+    },
+    {
+     "k": "key",
+     "text": "「この流れで大丈夫そうですか？」",
+     "subs": [
+      {
+       "k": "note",
+       "text": "ビビらない。相手に気を使いすぎない。堂々とハキハキ話す"
+      }
+     ]
+    },
+    {
+     "k": "key",
+     "text": "「講座の名前は『ブイプロNEXT』です。ひと言でいうと、動画編集を『作業』から『AIへの指示』に変える講座です」",
+     "subs": [
+      {
+       "k": "talk",
+       "text": "「さっきお話ししたとおり、細かい編集作業はAIに任せて、〇〇さんは『こうしたい』を伝えて、できたものを確かめるだけ。そのやり方を、イチから学べます」"
+      },
+      {
+       "k": "talk",
+       "text": "学べること：Claudeで動画を作る方法と、お仕事の取り方（発信したい人はSNSの伸ばし方）"
+      }
+     ]
+    },
+    {
+     "k": "key",
+     "text": "「学ぶのは、4つのステップです」",
+     "subs": [
+      {
+       "k": "talk",
+       "text": "「①最初にアンケートに答えて、スマホとパソコンのどちらで始めるか、〇〇さんに合う進め方を決めます」"
+      },
+      {
+       "k": "talk",
+       "text": "「②Claudeの準備。入れ方や頼み方を、1本10分以内の講義で学びます」"
+      },
+      {
+       "k": "talk",
+       "text": "「③AIで動画を作る。さっきお見せしたような動画を、構成・カット・アニメーション・BGM・効果音までAIで作るやり方です。練習用のお仕事（模擬案件）で、納品まで体験できます」"
+      },
+      {
+       "k": "talk",
+       "text": "「④お仕事の取り方。お仕事への応募の仕方から、納品・請求書の出し方まで学べます」"
+      },
+      {
+       "k": "talk",
+       "text": "講義は全24本・1本10分以内。講義は順番に公開（12月5日すぎの人には必ず伝える）"
+      }
+     ]
+    },
+    {
+     "k": "key",
+     "text": "「一人で止まらない仕組みもあります」",
+     "subs": [
+      {
+       "k": "talk",
+       "text": "「講義・動画づくり・お仕事のことは、6ヶ月間、何回でも質問できます」"
+      },
+      {
+       "k": "talk",
+       "text": "「さらに毎週1回、カズマルさんのライブで、最新の稼ぎ方（マネタイズの方法）を共有しています」"
+      },
+      {
+       "k": "note",
+       "text": "サポーターはつかない。他の講座は案内しない"
+      }
+     ]
+    },
+    {
+     "k": "key",
+     "text": "「ブイプロNEXTは、カズマルさんが新たに動画編集業界にリリースする、うちの中でも最も新しい講座です」",
+     "subs": [
+      {
+       "k": "talk",
+       "text": "「なので今は、モニターとしてサポート期間を延長して、6ヶ月で提供しています（正式リリースの後は3ヶ月になる予定です）」"
+      },
+      {
+       "k": "talk",
+       "text": "「そのため、カリキュラムも今の段階で全部そろっているわけではなく、順番に追加していく予定です」"
+      },
+      {
+       "k": "talk",
+       "text": "「1章は12月中、全体のカリキュラムは1月中に完成する予定です」"
+      },
+      {
+       "k": "talk",
+       "text": "「カズマルさんへの質問サポートは12月15日から、週1回のセミナーは2月1日から始まります」"
+      },
+      {
+       "k": "note",
+       "text": "講義が全部そろうまでは、必ず伝える"
+      }
+     ]
+    },
+    {
+     "k": "key",
+     "text": "「6ヶ月後には、作業に追われずに、場所を選ばずに働けて、AIと動画が〇〇さんの武器になる。そんな姿を『目指す』講座です」",
+     "subs": [
+      {
+       "k": "note",
+       "text": "成果には個人差がある。収入やお仕事が取れることを約束しない"
+      }
+     ]
+    },
+    {
+     "k": "key",
+     "text": "「さっきの〇〇さんの1日のような働き方を、この講座で目指していけます！」"
+    }
+   ]
+  },
+  {
+   "g": "g4",
+   "no": "場面11",
+   "t": "クロージング",
+   "aim": "「お金の問題がなければやりたい」をもらってから、料金を伝える",
+   "items": [
+    {
+     "k": "key",
+     "text": "①意思確認（料金の前に）",
+     "subs": [
+      {
+       "k": "talk",
+       "text": "「ここまで聞いてみてどうですか？価格は抜きにして、内容的にやりたいと思いましたか？」"
+      },
+      {
+       "k": "talk",
+       "text": "（「イエス」と言ったら）「ありがとうございます！具体的にどの辺りが良かったですか？」（相手に話してもらう）"
+      },
+      {
+       "k": "talk",
+       "text": "「僕たち一緒に頑張っていけそうですか？」（YESを待つ）"
+      },
+      {
+       "k": "talk",
+       "text": "「よかった」と言われないときは、商品説明が伝わっていない。どこが引っかかったかを聞く"
+      }
+     ]
+    },
+    {
+     "k": "field",
+     "id": "good",
+     "text": "よかったところ（相手の言葉）"
+    },
+    {
+     "k": "key",
+     "text": "②料金",
+     "subs": [
+      {
+       "k": "talk",
+       "text": "「料金は、総額498,000円です」"
+      },
+      {
+       "k": "talk",
+       "text": "料金：498,000円（早割のときは5万円オフ）／期間：6ヶ月"
+      },
+      {
+       "k": "talk",
+       "text": "7ヶ月目から：月9,980円で講義と質問を続けられる"
+      },
+      {
+       "k": "talk",
+       "text": "別にかかるお金：Claudeの有料プラン（聞かれなくても必ず伝える）"
+      },
+      {
+       "k": "talk",
+       "text": "「分割もできます。カードによって手数料が違うので、その点はご了承ください」"
+      }
+     ]
+    },
+    {
+     "k": "key",
+     "text": "③24時間の早割（条件に合う人だけ）",
+     "subs": [
+      {
+       "k": "talk",
+       "text": "「で、〇〇さん、今ちょうどキャンペーンをやっていて、この面談から24時間以内に入会してくれた方は、受講料が5万円オフになるんです」"
+      },
+      {
+       "k": "talk",
+       "text": "「498,000円が448,000円になります。毎月、先着20名までです」"
+      },
+      {
+       "k": "talk",
+       "text": "「5万円あったら、何に使えますか？」（相手に答えてもらう）"
+      },
+      {
+       "k": "talk",
+       "text": "「同じ講座で、同じことが学べるので、どうせ始めるなら今のほうがお得です」"
+      },
+      {
+       "k": "note",
+       "text": "「今日決めないと損」と急がせない。先着20名は本当のときだけ言う。契約書面が届いて内容を確かめてもらってから決済する（順番を必ず守る）。セールスの判断で値引きしない"
+      }
+     ]
+    },
+    {
+     "k": "key",
+     "text": "④24時間以内の入会の追加特典",
+     "subs": [
+      {
+       "k": "talk",
+       "text": "Lovart AI サムネ講座（高度なサムネ作成の動画講義）"
+      },
+      {
+       "k": "talk",
+       "text": "案件掲示板の無料付与"
+      }
+     ]
+    },
+    {
+     "k": "key",
+     "text": "⑤まとめ",
+     "subs": [
+      {
+       "k": "talk",
+       "text": "「さっき、お金の問題がなければやりたいって言ってくれましたよね」"
+      },
+      {
+       "k": "talk",
+       "text": "「やりたくないなら、もちろん始める必要はありません。でも、やりたいと思ってくれているなら、僕は強く背中を押したいです！」"
+      },
+      {
+       "k": "key",
+       "text": "「では〇〇さん、僕たちと一緒に頑張っていきませんか？」",
+       "subs": [
+        {
+         "k": "note",
+         "text": "ポイント：これを言ったら、絶対にそれ以上しゃべらない。相手が話し出すまで沈黙する"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "k": "key",
+     "text": "【クロージングで出やすい断り文句】右が切り返し",
+     "subs": [
+      {
+       "k": "note",
+       "text": "切り返しは押しつけない。まず受け止めて、理由を聞いてから答える。「必ず稼げる」「今決めないと損」とは言わない"
+      }
+     ]
+    },
+    {
+     "k": "key",
+     "text": "Q. 金額が高いです…",
+     "subs": [
+      {
+       "k": "talk",
+       "text": "「そうですよね、決して安い金額ではないですよね」（まず受け止める）"
+      },
+      {
+       "k": "talk",
+       "text": "「ちなみに、何と比べて高いと感じましたか？」（理由を聞く）"
+      },
+      {
+       "k": "talk",
+       "text": "「さっき〇〇さんは〔ヒアリングで聞いた、なりたい姿〕っておっしゃっていましたよね。そこに向けて、一人で手探りするより、このツールの使い方を学んだほうが近いと思うんですが、どうでしょうか？」"
+      },
+      {
+       "k": "talk",
+       "text": "「無理のあるお支払いはおすすめしません。〇〇さんに合う形かどうか、一緒に確認させてください」"
+      }
+     ]
+    },
+    {
+     "k": "key",
+     "text": "Q. 家族に相談したいです",
+     "subs": [
+      {
+       "k": "talk",
+       "text": "「もちろんです！ご家族の理解は、続けるためにもすごく大事です」"
+      },
+      {
+       "k": "talk",
+       "text": "「ご家族からは、どんなことを聞かれそうですか？今のうちに一緒に整理しておきましょう」"
+      },
+      {
+       "k": "talk",
+       "text": "「〇〇さんご自身は、やってみたい気持ちはありますか？」（本人の気持ちを確かめる）"
+      }
+     ]
+    },
+    {
+     "k": "key",
+     "text": "Q. 少し考えたいです",
+     "subs": [
+      {
+       "k": "talk",
+       "text": "「もちろんです。ちなみに、どのあたりを考えたいですか？」"
+      },
+      {
+       "k": "talk",
+       "text": "「お金のことですか？時間のことですか？それとも、自分にできるかどうかですか？」（引っかかりを一緒に探す）"
+      },
+      {
+       "k": "talk",
+       "text": "引っかかりが分かったら、この下の切り返しを使う"
+      }
+     ]
+    },
+    {
+     "k": "key",
+     "text": "Q. 時間が取れるか不安です",
+     "subs": [
+      {
+       "k": "talk",
+       "text": "「さっき、〔ヒアリングで聞いた、副業に使える時間〕くらいあるっておっしゃっていましたよね」"
+      },
+      {
+       "k": "talk",
+       "text": "「AIに頼んでいる間は待つだけなので、電車の30分やお昼休みなど、細切れの時間で進められます」"
+      },
+      {
+       "k": "talk",
+       "text": "「講義も1本10分くらいなので、まとまった時間がなくても大丈夫です」"
+      }
+     ]
+    },
+    {
+     "k": "key",
+     "text": "Q. 続けられるか、挫折しないか不安です",
+     "subs": [
+      {
+       "k": "talk",
+       "text": "「その不安、すごく分かります。これまでに、続かなかったことはありますか？」（理由を聞く）"
+      },
+      {
+       "k": "talk",
+       "text": "「一人で止まらないように、質問は回数の制限なくできて、週に1回カズマルさんのライブもあります」"
+      },
+      {
+       "k": "talk",
+       "text": "「お手本どおりに作るやり方なので、何をすればいいか分からなくなることが少ないんです」"
+      }
+     ]
+    },
+    {
+     "k": "key",
+     "text": "Q. 自分にできるか自信がないです（年齢・パソコンが苦手）",
+     "subs": [
+      {
+       "k": "talk",
+       "text": "「センスや経験はいりません。お手本を見せて、AIに日本語で頼むやり方です」"
+      },
+      {
+       "k": "talk",
+       "text": "「パソコンが苦手な方には、スマホで始められるコースもあります」"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "g": "g4",
+   "no": "聞かれたら",
+   "t": "よくあるQA",
+   "aim": "質問には短く答える。不安には、まず聞いてから切り返す",
+   "items": [
+    {
+     "k": "key",
+     "text": "【よくある質問】右が回答"
+    },
+    {
+     "k": "key",
+     "text": "Q. パソコンがないんですが、大丈夫ですか？",
+     "subs": [
+      {
+       "k": "talk",
+       "text": "「スマホで始められるコースがあります。あとからパソコンに移ることもできます」"
+      }
+     ]
+    },
+    {
+     "k": "key",
+     "text": "Q. どうやって勉強するんですか？",
+     "subs": [
+      {
+       "k": "talk",
+       "text": "「1本10分くらいの講義を見て進めます」"
+      },
+      {
+       "k": "talk",
+       "text": "「最初にアンケートに答えると、〇〇さんに合う講義が出てきます」"
+      }
+     ]
+    },
+    {
+     "k": "key",
+     "text": "Q. AIを使ったことがないんですが…",
+     "subs": [
+      {
+       "k": "talk",
+       "text": "「AIの入れ方や、頼み方の型から教われます。使ったことがない方でも大丈夫です」"
+      }
+     ]
+    },
+    {
+     "k": "key",
+     "text": "Q. 講座のほかに、お金はかかりますか？",
+     "subs": [
+      {
+       "k": "talk",
+       "text": "「最初の1本は、Claudeの無料プランで試せます」"
+      },
+      {
+       "k": "talk",
+       "text": "「本格的に使うには、Claudeの有料プラン（毎月3,000円程度）が必要です」"
+      }
+     ]
+    },
+    {
+     "k": "key",
+     "text": "Q. 分からないときは、聞けますか？",
+     "subs": [
+      {
+       "k": "talk",
+       "text": "「質問は、回数の制限なくできます」"
+      },
+      {
+       "k": "talk",
+       "text": "「週に1回、カズマルさんのライブもあります」"
+      }
+     ]
+    },
+    {
+     "k": "key",
+     "text": "Q. 6ヶ月が終わったら、どうなりますか？",
+     "subs": [
+      {
+       "k": "talk",
+       "text": "「月9,980円で、講義と質問を続けられます」"
+      },
+      {
+       "k": "talk",
+       "text": "「続けない場合は、6ヶ月で終わりです」"
+      }
+     ]
+    },
+    {
+     "k": "key",
+     "text": "Q. 自分のお店のSNS用に作りたいんですが…",
+     "subs": [
+      {
+       "k": "talk",
+       "text": "「アンケートで『自分で発信したい』を選ぶと、SNSの講義が出てきます」"
+      }
+     ]
+    },
+    {
+     "k": "key",
+     "text": "Q. サポーターや、マンツーマンの指導はありますか？",
+     "subs": [
+      {
+       "k": "talk",
+       "text": "「ブイプロNEXTは、サポーターはつきません」"
+      },
+      {
+       "k": "talk",
+       "text": "「そのかわり、質問は回数の制限なくできて、週に1回カズマルさんのライブがあります」"
+      }
+     ]
+    },
+    {
+     "k": "key",
+     "text": "Q. 講義は、もう全部見られますか？",
+     "subs": [
+      {
+       "k": "talk",
+       "text": "「講義は、順番に公開していきます」"
+      }
+     ]
+    },
+    {
+     "k": "key",
+     "text": "Q. 本当に稼げている人はいますか？",
+     "subs": [
+      {
+       "k": "talk",
+       "text": "「〔受講生の実例を1つ〕」"
+      },
+      {
+       "k": "talk",
+       "text": "「ただ、成果は人によって違います。必ず稼げるとは言えません。だからこそ、結果が出ている型を学んで、そのとおりに続けることが大事です」"
+      }
+     ]
+    },
+    {
+     "k": "key",
+     "text": "【話を聞いたあとに出やすい質問・不安】右が切り返し",
+     "subs": [
+      {
+       "k": "note",
+       "text": "切り返しは押しつけない。まず受け止めて、理由を聞いてから答える。「必ず稼げる」「今決めないと損」とは言わない"
+      }
+     ]
+    },
+    {
+     "k": "key",
+     "text": "Q. AIに仕事を奪われませんか？お客さんが自分で作りませんか？",
+     "subs": [
+      {
+       "k": "talk",
+       "text": "「細かい編集作業はAIがやりますが、お客さんの『こうしたい』をくみ取って、品質を確かめて納品するのは人です」"
+      },
+      {
+       "k": "talk",
+       "text": "「お客さんは本業で忙しいので、伝わる動画を作れる人にお願いしたいんです」"
+      }
+     ]
+    },
+    {
+     "k": "key",
+     "text": "Q. 前に入ったスクールで、うまくいかなかったんです",
+     "subs": [
+      {
+       "k": "talk",
+       "text": "「それはつらかったですよね。何が足りなかったと思いますか？」（場面03のスクールの答えを見る）"
+      },
+      {
+       "k": "talk",
+       "text": "「そこを、今回のやり方でどう補えるか、一緒に確かめましょう」（前のスクールの悪口は言わない）"
+      }
+     ]
+    },
+    {
+     "k": "key",
+     "text": "Q. 会社が副業禁止かもしれないんです",
+     "subs": [
+      {
+       "k": "talk",
+       "text": "「大事なことなので、先に会社の規則（就業規則）を確かめてください」"
+      },
+      {
+       "k": "talk",
+       "text": "「自分のお店や家族のSNS用に作る、という使い方もあります」"
+      }
+     ]
+    },
+    {
+     "k": "key",
+     "text": "Q. やめたくなったら、どうなりますか？（解約・返金）",
+     "subs": [
+      {
+       "k": "talk",
+       "text": "〔契約書の内容どおりに案内する。分からないときはその場で答えず、田中さんに確認する〕"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "never": [
+  "「絶対稼げる」「必ず月〇万」",
+  "「最先端」「最強」「他のスクールではできない」",
+  "会社やスクールの名前を出して、悪く言う",
+  "「パソコンは一切いらない」「AIが全部やってくれる」「何もしなくていい」",
+  "「サポーターがつく」「マンツーマンで見てもらえる」",
+  "「講座の料金のほかに、お金はかからない」",
+  "これまでのブイプロの実績を、ブイプロNEXTの実績のように話す",
+  "講義がまだそろっていないのに「もう全部見られます」",
+  "やっていないのに「僕がやっています」"
+ ],
+ "after": [
+  {
+   "k": "field",
+   "id": "result",
+   "text": "結果",
+   "opts": "成約、失注、審査落ち",
+   "subs": [
+    {
+     "k": "field",
+     "id": "result_product",
+     "text": "成約した商品名",
+     "show": "成約"
+    },
+    {
+     "k": "field",
+     "id": "result_price",
+     "text": "価格",
+     "show": "成約"
+    },
+    {
+     "k": "field",
+     "id": "result_lost",
+     "text": "失注の理由",
+     "show": "失注"
+    },
+    {
+     "k": "field",
+     "id": "result_ng",
+     "text": "審査落ちの理由",
+     "show": "審査落ち"
+    }
+   ]
+  }
+ ],
+ "notesSide": 1
+}
+</script>
+
+<script id="app-script">
+var EXT={url:"https://script.google.com/macros/s/AKfycbwvBrUtkvwoRQgTUeq162Gk7mXM3P_IbDJ0qo2IXOYWcyzkV2nKGrnubA31MhPBuDbsUw/exec",key:"YhSuy85YwRufZv71pbyYu9e8"};
+function extWho(){try{return localStorage.getItem('talkmap-who')||'';}catch(e){return '';}}
+function extWhoBox(){var d=el('div');var l=el('label',null,'担当（あなたのお名前）');l.htmlFor='ext-who';var i=el('input');i.id='ext-who';i.placeholder='例：山田';i.value=extWho();i.addEventListener('input',function(){try{localStorage.setItem('talkmap-who',i.value);}catch(e){}});d.appendChild(l);d.appendChild(i);return d;}
+(function(){
+var SAVED=JSON.parse(document.getElementById('content').textContent);
+var openP=null,lastMsg=null,showEdit=false;
+var C=clone(SAVED), editing=false, closed={}, isOwner=false, canPublish=false, art=null, db=null, user=null, uid=null;
+var hist=[], fut=[], focusBefore=null, focusText=null, focusKey=null;
+var DKEY='talkmap-draft-v1', draft=loadDraft();
+var fold={};try{fold=JSON.parse(localStorage.getItem('talkmap-fold')||'{}')||{};}catch(e){}
+function saveFold(){try{localStorage.setItem('talkmap-fold',JSON.stringify(fold));}catch(e){}}
+var app=document.getElementById('app'), NS='http://www.w3.org/2000/svg';
+
+function clone(o){return JSON.parse(JSON.stringify(o));}
+function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+function btn(cls,text,fn,title){var b=el('button',cls,text);b.type='button';if(title){b.title=title;b.setAttribute('aria-label',title);}b.addEventListener('click',function(e){e.stopPropagation();fn(e);});return b;}
+function nid(){return 'n'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+function loadDraft(){try{var d=JSON.parse(localStorage.getItem(DKEY)||'null');if(d&&d.answers){d.tree=d.tree||{};return d;}}catch(e){}return{customer:'',date:'',answers:{},tree:{}};}
+function A(id){return String(draft.answers[id]||'').trim();}
+function man(s){s=String(s||'').replace(/[０-９．]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-0xFEE0);}).replace(/[,，]/g,'');var m=s.match(/(\d+(?:\.\d+)?)\s*万/);if(m)return parseFloat(m[1]);m=s.match(/(\d{5,})/);return m?parseInt(m[1],10)/10000:null;}
+function judge(){
+  var r={level:null,reasons:[],conds:[],missing:[]};
+  function need(id,label){if(!A(id))r.missing.push(label);}
+  var age=parseInt((A('age').match(/\d+/)||[''])[0],10),job=A('job'),inc=A('income_now'),sav=A('savings'),sch=A('school'),pay=A('sc_paying'),cnt=A('sc_count'),debt=A('debt'),ol=A('sc_otherloan'),hl=A('health'),wf=A('welfare'),tk=A('talk_ok'),wr=A('pay_worry');
+  var jobless=job==='無職',low=inc==='月8万円以下'||inc==='月8〜20万円';
+  need('age','年齢');need('job','お仕事');need('income_now','今の月収（お仕事の右）');
+  if(jobless)need('savings','貯金（無職の人だけ・お仕事の右）');
+  need('school','スクール（他の副業についての右）');
+  var inSchool=sch==='入っている'||sch==='前に入っていた';
+  if(inSchool){need('sc_price','スクールの料金');need('sc_paying','支払い状況');need('sc_count','入っているスクールの数');}
+  var loan=inSchool&&(pay==='分割・ローンで払っている'||pay==='支払いが遅れている'),many=inSchool&&(cnt==='2つ'||cnt==='3つ以上');
+  if(loan||many){need('sc_keepup','支払いは追いついているか');need('sc_otherloan','スクール以外の借り入れ');need('sc_total','残りの支払いの合計');need('sc_life','生活は回っているか');}
+  var dBad=debt.indexOf('不健全')===0;
+  var dB=false,dBig=false;
+  if(debt==='あり'){need('debt_amount','借金の金額（審査落ちか怪しい場合の右）');need('debt_detail','借金の内訳（審査落ちか怪しい場合の右）');
+    var BADW=/消費者金融|サラ金|リボ|カードローン|キャッシング|情報商材|投資|闇金|クレカ|クレジット/,sum=0,anyV=false;
+    A('debt_detail').split(/[・、\/\n]/).forEach(function(s){if(BADW.test(s)){dB=true;var v=man(s);if(v!=null){sum+=v;anyV=true;}}});
+    if(dB){var tv=anyV?sum:man(A('debt_amount'));dBig=tv!=null&&tv>=100;}}
+  var bad=dBad||dB||ol.indexOf('不健全')===0||loan;
+  var big=A('debt_total')==='100万円以上'||A('sc_total')==='100万円以上'||dBig;
+  var tight=(inSchool&&pay==='支払いが遅れている')||A('sc_keepup').indexOf('きつい')===0||A('sc_life')==='苦しい';
+  var fail=[],sub=[];
+  if(inc==='月8万円以下'&&!(jobless&&sav==='貯金あり'))fail.push('収入が月8万円以下（年収100万円以下）');
+  if(bad&&big&&low)fail.push('収入が少ないのに、スクールのローンや不健全な借り入れが合計100万円以上');
+  if(hl.indexOf('休職中')===0)fail.push('精神疾患で休職中・通院中・強い服薬中');
+  if(A('mental')==='発言あり（通院あり）')fail.push('精神面の不安があり、通院している');
+  if(wf&&wf!=='なし')fail.push(wf);
+  if(tk==='成立しない')fail.push('会話が著しく成り立たない');
+  if(jobless&&sav==='貯金あり')sub.push('無職だが、貯金がある');
+  if(low&&(wr==='かなり気にしている'||A('sem_money')==='今は大きな支払いが難しい'||tight))sub.push('収入が少なく、高額の支払いが不安（または今の支払いが苦しい）');
+  if((age&&age<=20)||job==='学生'){sub.push('20歳以下・学生');r.conds.push('親の同意をもらう。サブスクをすすめる');}
+  if(age>=65)r.conds.push('65歳以上は審査落ちではない。次の5つを確かめる：期待値の調整・本人の希望・熱量・お金に無理がない・解約条件の理解。原則一括か無理のない分割。やり取りの記録を残す（個人LINEは使わない）');
+  if(bad&&big&&inc&&!low)r.conds.push('収入はあるが、スクールのローンや不健全な借り入れが合計100万円以上。案内の前に田中さんに相談');
+  else if(tight&&inc&&!low)r.conds.push('収入はあるが、今の支払いが苦しそう。案内の前に田中さんに相談');
+  r.level=fail.length?'fail':r.missing.length?null:sub.length?'sub':'ok';
+  r.reasons=fail.length?fail:sub;return r;
+}
+var JL={fail:'審査落ち（面談はここで終了）',sub:'サブスクの案内のみ',ok:'通常の案内OK'},JA={ok:'A',sub:'B',fail:'C'};
+function judgeText(j){var t=j.level?JA[j.level]+'：'+JL[j.level]:'判定できず（未入力：'+j.missing.join('・')+'）';if(j.reasons.length)t+='／理由：'+j.reasons.join('・');if(j.conds.length)t+='／条件：'+j.conds.join('。');return t;}
+function paintJudge(box){
+  var keep=box.querySelector(':scope > .ctl');var j=judge();box.textContent='';
+  box.appendChild(el('span','jh','審査の判定（ヒアリングから自動で出ます）'));
+  box.appendChild(el('span','jres '+(j.level||'none'),j.level?JA[j.level]+'：'+JL[j.level]:'まだ判定できません'));
+  function list(title,arr){if(!arr.length)return;box.appendChild(el('span','jt',title));var ul=el('ul');arr.forEach(function(x){ul.appendChild(el('li',null,x));});box.appendChild(ul);}
+  list(j.level==='fail'?'理由':'サブスクになる理由',j.reasons);
+  list('⚠ 必ず守ること',j.conds);
+  if(j.missing.length&&j.level!=='fail')list('あとこれを入れると判定できます',j.missing);
+  if(j.level==='fail')box.appendChild(el('span','jt','→ これ以上、講座の案内はしない'));
+  if(keep)box.appendChild(keep);
+}
+function paintBadge(b){b=b||document.getElementById('judgeBadge');if(!b)return;var j=judge();b.className='jbadge '+(j.level||'none')+(openP==='judge'?' on':'');b.textContent='';
+  b.appendChild(el('span','jl','審査判定'));b.appendChild(el('b','jg',j.level?JA[j.level]:'―'));
+  b.appendChild(el('span','jx',j.level?JL[j.level]+(j.conds.length?'（⚠条件あり）':''):'まだ判定できません（あと'+j.missing.length+'項目）'));b.appendChild(el('span','jm',openP==='judge'?'▴':'▾'));}
+var saveT;function saveDraft(){var jb=document.getElementById('judgeBox');if(jb)paintJudge(jb);paintBadge();clearTimeout(saveT);saveT=setTimeout(function(){try{localStorage.setItem(DKEY,JSON.stringify(draft));}catch(e){}},400);}
+function fields(){var out=[];function walk(list,par){(list||[]).forEach(function(it){if(it.k==='field'){if(it.show&&par&&A(par.id)!==it.show)return;out.push(it);walk(it.subs,it);}});}C.branches.forEach(function(b){walk(b.items);});walk(C.after);return out;}
+function fmt(ts){var d=new Date(ts);return (d.getMonth()+1)+'/'+d.getDate()+' '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);}
+function dirty(){return JSON.stringify(C)!==JSON.stringify(SAVED);}
+
+/* ---------- 元に戻す・やり直す ---------- */
+function snap(){hist.push(JSON.stringify(C));if(hist.length>300)hist.shift();fut=[];}
+function change(fn,focusId){snap();fn();render(focusId);autoSave();}
+var asT;function autoSave(){if(!canPublish)return;clearTimeout(asT);asT=setTimeout(function(){if(dirty())publish(true);},1500);}
+function undo(){if(!hist.length)return;fut.push(JSON.stringify(C));C=JSON.parse(hist.pop());render();autoSave();}
+function redo(){if(!fut.length)return;hist.push(JSON.stringify(C));C=JSON.parse(fut.pop());render();autoSave();}
+document.addEventListener('keydown',function(e){
+  if(!editing||!(e.metaKey||e.ctrlKey))return;
+  var k=e.key.toLowerCase();var isUndo=k==='z'&&!e.shiftKey,isRedo=(k==='z'&&e.shiftKey)||k==='y';
+  if(!isUndo&&!isRedo)return;
+  var a=document.activeElement;
+  if(a&&(a.tagName==='TEXTAREA'||a.tagName==='INPUT'))return;
+  if(a&&a.hasAttribute&&a.hasAttribute('data-ed')&&isUndo&&a.textContent!==focusText)return; /* 文字の打ち直しは、まずその欄の中で戻す */
+  e.preventDefault();
+  if(a&&a.blur)a.blur();
+  if(isUndo)undo();else redo();
+});
+
+/* 直接書きかえられる文字 */
+function ed(node,obj,key,ph,fid){
+  if(!editing)return node;
+  node.setAttribute('data-ed','');if(ph)node.setAttribute('data-ph',ph);if(fid)node.setAttribute('data-fid',fid);
+  try{node.contentEditable='plaintext-only';}catch(e){}
+  if(node.contentEditable!=='plaintext-only')node.contentEditable='true';
+  node.spellcheck=false;
+  node.addEventListener('focus',function(){focusBefore=JSON.stringify(C);focusText=node.textContent;});
+  node.addEventListener('blur',function(){if(node.textContent!==focusText&&focusBefore){hist.push(focusBefore);fut=[];autoSave();}focusBefore=null;updateBar();});
+  node.addEventListener('input',function(){obj[key]=node.textContent;updateBar();scheduleDraw();});
+  node.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();node.blur();}});
+  node.addEventListener('click',function(e){e.stopPropagation();});
+  return node;
+}
+function plainLeaf(it,arr,ii){
+  var lf;
+  if(it.k==='qa'){
+    lf=el('div','leaf qa');lf.appendChild(ed(el('span','q',it.q),it,'q','質問',it.id?it.id+'q':null));lf.appendChild(ed(el('span','a',it.text),it,'text','答え'));
+  }else{
+    lf=el('div','leaf '+(it.k==='key'?'key':it.k==='note'?'note':''));
+    if(it.k==='note')lf.appendChild(el('span','tag','⚠ 注意'));
+    lf.appendChild(ed(el('span','txt',it.text),it,'text','ここに入力',it.id));
+  }
+  if(editing){var cc=ctl(arr,ii);if(it.k==='talk'||it.k==='key'){cc.appendChild(btn(null,'＋→',function(){var n={k:'talk',text:'',id:nid()};change(function(){it.subs=it.subs||[];it.subs.push(n);fold[pk(it)]=false;},n.id);},'右に理由・補足を足す'));}lf.appendChild(cc);}
+  return lf;
+}
+function pk(it){return 'p'+(it.id||String(it.text||'').slice(0,24));}
+function plainRow(it,arr,ii){
+  var row=el('div','frow');var lf=plainLeaf(it,arr,ii);row.appendChild(lf);
+  var fk=pk(it),hid=!!fold[fk],cnt=it.subs.length;
+  lf.appendChild(btn('fold'+(hid?' off':''),hid?String(cnt):'−',function(){fold[fk]=!hid;saveFold();render();},hid?'右を表示（'+cnt+'件）':'右を隠す'));
+  if(!hid){var rc=el('div','rcol'),sc=el('div','subs');
+    it.subs.forEach(function(s,si){if(s.k==='field')sc.appendChild(fieldRow(s,it.subs,si));else if(s.subs&&s.subs.length)sc.appendChild(plainRow(s,it.subs,si));else{var fr=el('div','frow');fr.appendChild(plainLeaf(s,it.subs,si));sc.appendChild(fr);}});
+    rc.appendChild(sc);row.appendChild(rc);}
+  return row;
+}
+function ctl(arr,i){
+  var c=el('span','ctl');
+  c.appendChild(btn(null,'↑',function(){if(i>0)change(function(){var t=arr[i-1];arr[i-1]=arr[i];arr[i]=t;});},'上へ'));
+  c.appendChild(btn(null,'↓',function(){if(i<arr.length-1)change(function(){var t=arr[i+1];arr[i+1]=arr[i];arr[i]=t;});},'下へ'));
+  c.appendChild(btn('del','×',function(){change(function(){arr.splice(i,1);});toast('消しました。⌘Z（Ctrl+Z）で戻せます');},'消す'));
+  return c;
+}
+var toastT;function toast(t){var x=document.getElementById('toast');if(!x)return;x.textContent=t;x.hidden=false;clearTimeout(toastT);toastT=setTimeout(function(){x.hidden=true;},2600);}
+
+function updateBar(){
+  var bar=document.getElementById('editbar');if(!bar)return;var d=dirty();
+  bar.classList.toggle('dirty',d);
+  document.getElementById('barstate').textContent=d?'保存しています…（変更は自動で保存されます）':'変更は自動で保存されます';
+  document.getElementById('saveBtn').disabled=!d;document.getElementById('resetBtn').disabled=!d;
+  document.getElementById('undoBtn').disabled=!hist.length;document.getElementById('redoBtn').disabled=!fut.length;
+  var t=document.getElementById('editTgl');if(t){t.textContent=(d?'● 未保存の変更 ':'編集メニュー ')+(showEdit?'▴':'▾');t.classList.toggle('dirty',d);}
+}
+
+/* ---------- 画面 ---------- */
+function render(focusId){
+  var sx=window.scrollX,sy=window.scrollY;
+  app.textContent='';
+  var w=el('div','wrap'+(editing?' editing':''));app.appendChild(w);
+  if(editing){
+    var bar=el('div','editbar');bar.id='editbar';bar.hidden=!showEdit;
+    var st=el('span','state');st.id='barstate';bar.appendChild(st);
+    var g=el('span','bargroup');
+    var u=btn('btn','↶ 元に戻す',undo,'元に戻す（⌘Z）');u.id='undoBtn';g.appendChild(u);
+    var r=btn('btn','↷ やり直す',redo,'やり直す（⌘⇧Z）');r.id='redoBtn';g.appendChild(r);
+    var rs=btn('btn','変更を全部取り消す',function(){snap();C=clone(SAVED);render();toast('取り消しました。⌘Zで戻せます');});rs.id='resetBtn';g.appendChild(rs);
+    var sv=btn('btn main','保存して公開',publish);sv.id='saveBtn';g.appendChild(sv);
+    bar.appendChild(g);var pm=el('span','pubmsg');pm.id='pubmsg';bar.appendChild(pm);
+    w.appendChild(bar);
+  }
+  /* 上のバー：ふだんは1行だけ。説明・提出・提出一覧は押したときだけ開く */
+  var h=el('header','topbar');
+  var tlft=el('div','tleft');tlft.appendChild(ed(el('h1',null,C.title),C,'title'));
+  var jbg=btn('jbadge','',function(){openP=openP==='judge'?null:'judge';render();},'審査判定の理由を見る');jbg.id='judgeBadge';paintBadge(jbg);tlft.appendChild(jbg);h.appendChild(tlft);
+  var tl=el('div','tools');
+  function tgl(key,label,cls){var bt=btn('btn'+(cls?' '+cls:'')+(openP===key?' on':''),label+(openP===key?' ▴':' ▾'),function(){openP=openP===key?null:key;render();});bt.setAttribute('aria-expanded',openP===key?'true':'false');return bt;}
+  if(editing){var et=btn('btn'+(showEdit?' on':''),'編集メニュー',function(){showEdit=!showEdit;render();});et.id='editTgl';et.setAttribute('aria-expanded',showEdit?'true':'false');tl.appendChild(et);}
+  tl.appendChild(tgl('help','使い方'));
+  tl.appendChild(btn('btn','すべて開く',function(){closed={};fold={};saveFold();render();}));
+  tl.appendChild(tgl('never','これだけは言わない','warn'));
+  tl.appendChild(btn('btn memo','📝 フリーメモ',function(){memoShow(true);}));
+  tl.appendChild(tgl('submit','田中さんに提出','main'));
+  if(document.fullscreenEnabled){tl.appendChild(btn('btn',document.fullscreenElement?'全画面をやめる':'⛶ 全画面',function(){
+    if(document.fullscreenElement){document.exitFullscreen().catch(function(){});}
+    else{document.documentElement.requestFullscreen().catch(function(){toast('この画面では全画面にできませんでした');});}}));}
+  h.appendChild(tl);
+  if(openP){
+    var dr=el('section','panel drawer '+openP);
+    var dh=el('div','dhead');
+    dh.appendChild(el('h2',null,openP==='judge'?'審査判定（ヒアリングから自動で出ます）':openP==='help'?'使い方':openP==='inbox'?'提出されたヒアリング':openP==='never'?'これだけは言わない':openP==='after'?'商談後の結果入力':'田中さんに提出'));
+    dh.appendChild(btn('x','×',function(){openP=null;render();},'閉じる'));dr.appendChild(dh);
+    if(openP==='judge'){
+      var jbx=el('div','judge');jbx.id='judgeBox';dr.appendChild(jbx);paintJudge(jbx);
+      dr.appendChild(el('p','sub','A：通常の案内OK　B：サブスクの案内のみ　C：審査落ち（面談はここで終了）。生活保護・自己破産・会話が成り立たないと分かったときは、判定に関係なく田中さんに相談。'));
+    }else if(openP==='help'){
+      var ul2=el('ul','help');
+      ['ブイプロNEXTの台本を、話す順番に上から並べています。',
+       '2本指でつまむ・広げる＝縮小・拡大（右下の「−」「＋」やつまみでも少しずつ変えられます）。2本指でなぞる・背景をドラッグ＝移動。背景をダブルクリック＝全体を表示。',
+       '項目に収まらない話は、上の「📝 フリーメモ」に自由に書けます。上の帯をつかむと好きな場所へ動かせて、右下の角で大きさも変えられます（帯をダブルクリックで左下に戻る）。提出すると一緒に送られます。',
+       '緑の欄に聞いたことを打ち込み、「＋→」で右に深掘り、「＋↓」で下に並べて足せます。',
+       'キーボードでも足せます：Tab＝右に深掘り、Enter＝下に足す（いちばん左の緑の欄では次の項目へ）、Shift＋Tab＝ひとつ左に戻る、空のままDelete＝その欄を消す、Shift＋Enter＝欄の中で改行。',
+       '商談が終わったら、右上の「田中さんに提出」から送ります。'].forEach(function(t){ul2.appendChild(el('li',null,t));});
+      dr.appendChild(ul2);
+      var lg=el('div','legend');
+      [['p1','g1'],['p2','g2'],['p3','g3'],['p4','g4']].forEach(function(x){var s=el('span');var i=el('i');i.style.background='var(--'+x[0]+')';s.appendChild(i);s.appendChild(document.createTextNode(C.stages[x[1]][0]));lg.appendChild(s);});
+      var sn=el('span','n');sn.appendChild(el('i'));sn.appendChild(document.createTextNode('注意'));lg.appendChild(sn);
+      var sf=el('span','f');sf.appendChild(el('i'));sf.appendChild(document.createTextNode('ヒアリング'));lg.appendChild(sf);
+      dr.appendChild(lg);
+    }else if(openP==='never'){
+      var ul=el('ul','neverlist');
+      C.never.forEach(function(t,i){var li=el('li');li.appendChild(ed(el('span',null,t),C.never,i,'ここに入力','nv'+i));if(editing)li.appendChild(ctl(C.never,i));ul.appendChild(li);});
+      dr.appendChild(ul);
+      if(editing){var an=el('div','adds');an.appendChild(btn(null,'＋追加',function(){change(function(){C.never.push('');},'nv'+C.never.length);}));dr.appendChild(an);}
+    }else if(openP==='after'){
+      dr.appendChild(el('p','sub','商談が終わったら結果を選んで入力し、「田中さんに提出」から送ります。'));
+      C.after.forEach(function(f,fi){dr.appendChild(fieldRow(f,C.after,fi));});
+    }else if(openP==='inbox'){
+      var ib=el('div');ib.id='inbox';dr.appendChild(ib);renderInbox(ib);
+    }else{
+      dr.appendChild(el('p','sub','ヒアリング内容（深掘りも含む）・フリーメモ・商談結果を、まとめて送ります。担当名・商談日と一緒に、KPIシートに入ります。'));
+      if(C.after&&C.after.length){dr.appendChild(el('h3','sh','商談結果'));C.after.forEach(function(f,fi){dr.appendChild(fieldRow(f,C.after,fi));});dr.appendChild(el('h3','sh','お客様と商談日'));}
+      var row=el('div','row');
+      row.appendChild(inputBox('cust-name','お客様のお名前','customer','例：山田 花子 様'));
+      row.appendChild(inputBox('cust-date','商談日','date','例：12/3'));
+      row.appendChild(extWhoBox());
+      dr.appendChild(row);fillWho();
+      var acts=el('div','acts');var sbt=btn('btn main','提出する',submit);sbt.id='submitBtn';
+      var clr=btn('btn','入力を消す',function(){if(clr.dataset.sure){draft={customer:'',date:'',answers:{},tree:{}};saveDraft();memoSync();render();}else{clr.dataset.sure='1';clr.textContent='本当に消す';}});
+      var mine=btn('btn','自分が提出したもの',showMine);
+      acts.appendChild(sbt);acts.appendChild(clr);dr.appendChild(acts);
+      var m=el('div','msg');m.id='submsg';if(lastMsg){m.className='msg '+lastMsg[0];m.textContent=lastMsg[1];lastMsg=null;}dr.appendChild(m);
+      var ml=el('div','list');ml.id='minelist';dr.appendChild(ml);
+
+    }
+    h.appendChild(dr);
+  }
+  w.appendChild(h);
+
+  var sc=el('div','canvas');sc.id='canvas';var map=el('div','map');map.id='map';var svg=document.createElementNS(NS,'svg');svg.setAttribute('class','wires');svg.setAttribute('aria-hidden','true');map.appendChild(svg);
+  var root=el('div','root');root.id='root';root.appendChild(ed(el('b',null,C.root),C,'root'));root.appendChild(ed(el('small',null,C.rootSub),C,'rootSub'));map.appendChild(root);
+  var lastG=null;
+  C.branches.forEach(function(b,bi){
+    if(b.g!==lastG){lastG=b.g;var st=el('div','stage '+b.g);var sg=C.stages[b.g];st.appendChild(ed(el('b',null,sg[0]),sg,0));st.appendChild(ed(el('span',null,sg[1]),sg,1));map.appendChild(st);}
+    var br=el('div','branch '+b.g+(closed[bi]?' closed':''));
+    var ph=el('div','phase');
+    var tog=btn('tog',closed[bi]?'＋':'−',function(){closed[bi]=!closed[bi];render();},closed[bi]?'開く':'閉じる');ph.appendChild(tog);
+    if(!editing){ph.classList.add('click');ph.addEventListener('click',function(){closed[bi]=!closed[bi];render();});}
+    ph.appendChild(ed(el('span','no',b.no),b,'no','番号'));ph.appendChild(ed(el('span','t',b.t),b,'t','場面の名前','b'+bi));ph.appendChild(ed(el('span','aim',b.aim),b,'aim','ねらい'));
+    if(editing){
+      var foot=el('div','phfoot');
+      var sel=el('select','gsel');sel.setAttribute('aria-label','段階');['g1','g2','g3','g4'].forEach(function(g){var o=el('option',null,C.stages[g][0]);o.value=g;if(g===b.g)o.selected=true;sel.appendChild(o);});
+      sel.addEventListener('change',function(){change(function(){b.g=sel.value;});});sel.addEventListener('click',function(e){e.stopPropagation();});
+      foot.appendChild(sel);foot.appendChild(ctl(C.branches,bi));ph.appendChild(foot);
+    }
+    br.appendChild(ph);
+    var lv=el('div','leaves');
+    b.items.forEach(function(it,ii){
+      var lf;
+      if(it.k==='field'){lv.appendChild(fieldRow(it,b.items,ii));return;}
+      if(it.k==='video'){lv.appendChild(videoLeaf(it,b.items,ii));return;}
+      if(it.k==='judge'){var jb=el('div','leaf judge');jb.id='judgeBox';if(editing)jb.appendChild(ctl(b.items,ii));paintJudge(jb);lv.appendChild(jb);return;}
+      if(it.videos){lv.appendChild(videoRow(it,b.items,ii));return;}
+      if(it.subs&&it.subs.length){lv.appendChild(plainRow(it,b.items,ii));return;}
+      lv.appendChild(plainLeaf(it,b.items,ii));
+    });
+    if(editing){
+      var ad=el('div','adds');
+      [['＋話すこと','talk'],['＋大事なセリフ','key'],['＋注意','note'],['＋ヒアリング項目','field'],['＋選択肢つき項目','choice'],['＋質問と答え','qa']].forEach(function(x){
+        ad.appendChild(btn(null,x[0],function(){var n={k:x[1]==='choice'?'field':x[1],text:'',id:nid()};if(x[1]==='choice')n.opts='';if(x[1]==='qa')n.q='';if(x[1]==='video')n.url='';change(function(){b.items.push(n);},x[1]==='qa'?n.id+'q':n.id);}));});
+      lv.appendChild(ad);
+    }
+    br.appendChild(lv);map.appendChild(br);
+  });
+  if(editing){var nb=el('div','adds');nb.style.marginLeft='52px';nb.appendChild(btn(null,'＋場面を追加',function(){change(function(){C.branches.push({g:'g4',no:'',t:'',aim:'',items:[]});},'b'+C.branches.length);}));map.appendChild(nb);}
+  sc.appendChild(map);w.appendChild(sc);applyView(map);
+
+
+  var zb=el('div','zoombadge');zb.id='zoomBadge';zb.hidden=true;w.appendChild(zb);
+  var t=el('div','toast');t.id='toast';t.hidden=true;t.setAttribute('role','status');w.appendChild(t);
+  window.scrollTo(sx,sy);
+  updateBar();draw();
+  if(focusId){var f=document.querySelector('[data-fid="'+focusId+'"]')||document.getElementById(focusId);if(f&&f.tagName==='TEXTAREA'){requestAnimationFrame(function(){focusBox(f);});}else if(f){f.focus();try{var rg=document.createRange();rg.selectNodeContents(f);rg.collapse(false);var s=getSelection();s.removeAllRanges();s.addRange(rg);}catch(e){}}}
+}
+
+/* ---------- 見本動画 ---------- */
+function videoRow(it,arr,ii){
+  var row=el('div','frow');
+  var lf=el('div','leaf'+(it.k==='key'?' key':''));lf.appendChild(ed(el('span','txt',it.text),it,'text','ここに入力',it.id));if(editing)lf.appendChild(ctl(arr,ii));
+  row.appendChild(lf);
+  var col=el('div','vkids');
+  it.videos.forEach(function(v,vi){col.appendChild(videoLeaf(v,it.videos,vi));});
+  if(editing){var ad=el('div','adds');ad.appendChild(btn(null,'＋見本動画',function(){var n={k:'video',text:'',url:'',id:nid()};change(function(){it.videos.push(n);},n.id);}));col.appendChild(ad);}
+  row.appendChild(col);return row;
+}
+function hostLabel(u){if(/youtu/.test(u))return 'YouTubeで開く ↗';if(/tiktok/.test(u))return 'TikTokで開く ↗';if(/instagram/.test(u))return 'インスタで開く ↗';return '開く ↗';}
+function videoLeaf(it,arr,ii){
+  var lf=el('div','leaf video');
+  var th=el('div','vthumb');var local=typeof it.src==='string'&&it.src.indexOf('media/')===0;
+  if(local&&typeof it.poster==='string'&&it.poster.indexOf('media/')===0){var im=el('img');im.src=it.poster;im.alt='';th.appendChild(im);}
+  th.appendChild(el('span','vplay','▶'));lf.appendChild(th);
+  var info=el('div','vinfo');info.appendChild(ed(el('span','vt',it.text),it,'text','動画の名前',it.id));
+  var url=(it.url||'').trim(),ok=url.indexOf('https://')===0;
+  if(local){var pb=btn('vbtn','▶ ここで再生',function(){openVideo(it.src,it.text);});info.appendChild(pb);}
+  else if(ok){var a=el('a','vbtn',hostLabel(url));a.href=url;a.target='_blank';a.rel='noopener';info.appendChild(a);}
+  else if(!editing){info.appendChild(el('span','vnone','〔動画を準備中〕'));}
+  if(editing&&!local){var ue=ed(el('span','vurl',it.url||''),it,'url','ここに動画のURLを貼る');info.appendChild(ue);}
+  lf.appendChild(info);
+  if(editing)lf.appendChild(ctl(arr,ii));
+  if(!local&&ok){th.addEventListener('click',function(){window.open(url,'_blank','noopener');});th.classList.add('go');}
+  if(local){th.addEventListener('click',function(){openVideo(it.src,it.text);});th.classList.add('go');}
+  return lf;
+}
+function openVideo(src,title){
+  closeVideo();var ov=el('div','modal');ov.id='vmodal';ov.setAttribute('role','dialog');ov.setAttribute('aria-label',title||'動画');
+  var box=el('div','mbox');var hd=el('div','mhead');hd.appendChild(el('b',null,title||''));hd.appendChild(btn('btn','閉じる',closeVideo));box.appendChild(hd);
+  var v=el('video');v.src=src;v.controls=true;v.autoplay=true;v.playsInline=true;box.appendChild(v);
+  ov.appendChild(box);ov.addEventListener('click',function(e){if(e.target===ov)closeVideo();});
+  document.body.appendChild(ov);
+}
+function closeVideo(){var m=document.getElementById('vmodal');if(m){var v=m.querySelector('video');if(v)v.pause();m.remove();}}
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeVideo();});
+
+/* ---------- ヒアリング：＋で右に広がる ---------- */
+function focusBox(f){
+  try{f.focus({preventScroll:true});}catch(e){f.focus();}
+  if(f.setSelectionRange){var L=f.value.length;f.setSelectionRange(L,L);}
+  var cv=document.querySelector('.canvas');if(!cv)return;
+  var a=cv.getBoundingClientRect(),b=f.getBoundingClientRect(),m=60,dx=0,dy=0;
+  if(b.right>a.right-m)dx=a.right-m-b.right;else if(b.left<a.left+m)dx=a.left+m-b.left;
+  if(b.bottom>a.bottom-m)dy=a.bottom-m-b.bottom;else if(b.top<a.top+m)dy=a.top+m-b.top;
+  if(dx||dy){TX+=dx;TY+=dy;applyView();saveView();scheduleDraw();}
+}
+function grow(ta){ta.style.height='auto';ta.style.height=ta.scrollHeight+2+'px';}
+function fieldRow(it,arr,ii,dz){
+  dz=dz||it.id==='doubt';
+  var row=el('div','frow');
+  var lf=el('div','leaf field'+(dz?' doubt':''));
+  var lab=ed(el('label',null,it.text),it,'text','ヒアリング項目の名前',it.id);
+  if(!editing)lab.htmlFor='f-'+it.id;
+  if(it.q!=null&&(it.q||editing))lf.appendChild(ed(el('span','ask',it.q),it,'q','セールスが聞くこと（例：「〜ですか？」）',it.id+'q'));
+  var top=el('div','ftop');if(!it.q)top.appendChild(lab);if(editing)top.appendChild(ctl(arr,ii));if(top.childNodes.length)lf.appendChild(top);
+  var chipsEl=null;if(it.opts!=null){chipsEl=el('div','chips');lf.appendChild(chipsEl);if(editing&&showEdit)lf.appendChild(ed(el('span','vurl',it.opts),it,'opts','選択肢を「、」で区切って入力'));}
+  var hasShow=(it.subs||[]).some(function(s){return s.show;});
+  var line=el('div','fline');
+  var ta=el('textarea');ta.id='f-'+it.id;ta.setAttribute('aria-label',it.text||'');ta.rows=1;ta.placeholder=chipsEl?'上から選ぶか、入力':'聞いた内容を入力';ta.value=draft.answers[it.id]||'';
+  function paintChips(){if(!chipsEl)return;chipsEl.textContent='';var cur=ta.value.trim();
+    String(it.opts||'').split(/[、,，]/).map(function(s){return s.trim();}).filter(Boolean).forEach(function(o){
+      var c=btn('chip'+(cur===o?' on':''),o,function(){ta.value=ta.value.trim()===o?'':o;draft.answers[it.id]=ta.value;saveDraft();grow(ta);paintChips();scheduleDraw();if(hasShow)render();});
+      c.setAttribute('aria-pressed',cur===o?'true':'false');chipsEl.appendChild(c);});}
+  paintChips();
+  ta.addEventListener('input',function(){draft.answers[it.id]=ta.value;saveDraft();grow(ta);paintChips();scheduleDraw();});
+  if(hasShow)ta.addEventListener('change',function(){render();});
+  line.appendChild(ta);
+  var list=draft.tree[it.id]||(draft.tree[it.id]=[]);
+  ta.addEventListener('keydown',function(e){
+    if(e.isComposing||e.keyCode===229)return;
+    if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();var n={id:nid(),t:'',c:[]};list.push(n);saveDraft();fold[it.id]=false;saveFold();render('k-'+n.id);}
+    else if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();var all=[].slice.call(document.querySelectorAll('.frow .fline textarea'));var nx=all[all.indexOf(ta)+1];if(nx)focusBox(nx);}
+  });
+  line.appendChild(btn('plus','＋→',function(){var n={id:nid(),t:'',c:[]};list.push(n);saveDraft();fold[it.id]=false;saveFold();render('k-'+n.id);},'右に深掘りを足す'));
+  lf.appendChild(line);
+  row.appendChild(lf);
+  var vis=(it.subs||[]).map(function(s,si){return[s,si];}).filter(function(p){return !p[0].show||A(it.id)===p[0].show;});var hasSubs=vis.length;
+  if(hasSubs||list.length){var hid=!!fold[it.id],cnt=(hasSubs?vis.length:0)+list.length;
+    lf.appendChild(btn('fold'+(hid?' off':''),hid?String(cnt):'−',function(){fold[it.id]=!hid;saveFold();render();},hid?'小項目を表示（'+cnt+'件）':'小項目を隠す'));}
+  if(!fold[it.id]&&(hasSubs||list.length)){var rc=el('div','rcol');
+    if(hasSubs){var sc=el('div','subs');vis.forEach(function(p){var s=p[0],si=p[1];if(s.k==='field')sc.appendChild(fieldRow(s,it.subs,si,dz));else{var fr=el('div','frow');fr.appendChild(plainLeaf(s,it.subs,si));sc.appendChild(fr);}});rc.appendChild(sc);}
+    if(list.length)rc.appendChild(kidsCol(list,'f-'+it.id));
+    row.appendChild(rc);}
+  requestAnimationFrame(function(){grow(ta);});
+  return row;
+}
+function kidsCol(list,parentId){
+  var col=el('div','kids');
+  list.forEach(function(n,i){
+    var node=el('div','knode');var box=el('div','kbox');
+    var ta=el('textarea');ta.id='k-'+n.id;ta.rows=1;ta.placeholder='深掘りで聞いたことを入力';ta.value=n.t||'';ta.setAttribute('aria-label','深掘りの内容');
+    ta.addEventListener('input',function(){n.t=ta.value;saveDraft();grow(ta);scheduleDraw();});
+    ta.addEventListener('keydown',function(e){
+      if(e.isComposing||e.keyCode===229)return;
+      if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();var c={id:nid(),t:'',c:[]};list.splice(i+1,0,c);saveDraft();render('k-'+c.id);}
+      else if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();var c2={id:nid(),t:'',c:[]};n.c=n.c||[];n.c.push(c2);saveDraft();render('k-'+c2.id);}
+      else if(e.key==='Tab'&&e.shiftKey){e.preventDefault();var pe=document.getElementById(parentId);if(pe)focusBox(pe);}
+      else if(e.key==='Backspace'&&ta.value===''&&!(n.c&&n.c.length)){e.preventDefault();list.splice(i,1);saveDraft();render(i>0?'k-'+list[i-1].id:parentId);}
+    });
+    box.appendChild(ta);
+    box.appendChild(btn('plus','＋→',function(){var c={id:nid(),t:'',c:[]};n.c=n.c||[];n.c.push(c);saveDraft();render('k-'+c.id);},'右に深掘りを足す'));
+    box.appendChild(btn('plus down','＋↓',function(){var c={id:nid(),t:'',c:[]};list.splice(i+1,0,c);saveDraft();render('k-'+c.id);},'下に並べて足す'));
+    box.appendChild(btn('x','×',function(){list.splice(i,1);saveDraft();render();},'この深掘りを消す'));
+    node.appendChild(box);
+    if(n.c&&n.c.length)node.appendChild(kidsCol(n.c,'k-'+n.id));
+    col.appendChild(node);
+    requestAnimationFrame(function(){grow(ta);});
+  });
+  return col;
+}
+function inputBox(id,label,key,ph){var d=el('div');var l=el('label',null,label);l.htmlFor=id;var i=el('input');i.id=id;i.placeholder=ph;i.value=draft[key]||'';i.addEventListener('input',function(){draft[key]=i.value;saveDraft();});d.appendChild(l);d.appendChild(i);return d;}
+async function fillWho(){var w=document.getElementById('whoami');if(!w||!user)return;try{var me=await user.me();if(me&&me.name)w.textContent=me.name;}catch(e){}}
+
+/* ---------- 線 ---------- */
+/* ---------- キャンバス：ピンチで拡大縮小、2本指・ドラッグで移動 ---------- */
+var Z=1,TX=24,TY=24,ZMIN=0.1,ZMAX=3;
+try{var vs=JSON.parse(localStorage.getItem('talkmap-view')||'null');if(vs&&vs.z>=ZMIN&&vs.z<=ZMAX){Z=vs.z;TX=vs.x;TY=vs.y;}}catch(e){}
+var zT,vSave;
+function applyView(map){map=map||document.getElementById('map');if(map)map.style.transform='translate('+TX+'px,'+TY+'px) scale('+Z+')';}
+function saveView(){clearTimeout(vSave);vSave=setTimeout(function(){try{localStorage.setItem('talkmap-view',JSON.stringify({z:Z,x:TX,y:TY}));}catch(e){}},300);}
+function badge(){var v=document.getElementById('zoomVal'),r=document.getElementById('zoomRange');if(v)v.textContent=Math.round(Z*100)+'%';if(r&&document.activeElement!==r)r.value=Math.round(Z*100);}
+function zoomCenter(nz){var cv=document.getElementById('canvas');if(!cv)return;var r=cv.getBoundingClientRect();setZoom(nz,r.left+r.width/2,r.top+Math.min(r.height,innerHeight-r.top)/2);}
+function zoomStep(dir){var p=Math.round(Z*100),n=dir>0?(Math.floor(p/10)+1)*10:(Math.ceil(p/10)-1)*10;zoomCenter(n/100);}
+function buildZoomCtl(){if(document.getElementById('zoomCtl'))return;
+  var z=document.createElement('div');z.className='zoomctl';z.id='zoomCtl';z.setAttribute('role','group');z.setAttribute('aria-label','拡大・縮小');
+  function b(t,cls,lab,f){var x=document.createElement('button');x.type='button';x.textContent=t;if(cls)x.className=cls;x.setAttribute('aria-label',lab);x.addEventListener('click',f);return x;}
+  z.appendChild(b('−','','縮小（10%ずつ）',function(){zoomStep(-1);}));
+  var r=document.createElement('input');r.type='range';r.id='zoomRange';r.min=Math.round(ZMIN*100);r.max=Math.round(ZMAX*100);r.step=1;r.value=Math.round(Z*100);r.setAttribute('aria-label','表示の大きさ');
+  r.addEventListener('input',function(){zoomCenter(r.value/100);});z.appendChild(r);
+  z.appendChild(b('＋','','拡大（10%ずつ）',function(){zoomStep(1);}));
+  var v=document.createElement('span');v.className='zv';v.id='zoomVal';z.appendChild(v);
+  z.appendChild(b('100%','sm','等倍に戻す',function(){zoomCenter(1);}));
+  z.appendChild(b('全体','sm','全体を表示',function(){fitAll();}));
+  document.body.appendChild(z);badge();}
+function setZoom(nz,cx,cy){
+  var cv=document.getElementById('canvas');if(!cv)return;
+  nz=Math.min(ZMAX,Math.max(ZMIN,nz));var r=cv.getBoundingClientRect(),ox=cx-r.left,oy=cy-r.top;
+  var px=(ox-TX)/Z,py=(oy-TY)/Z;Z=nz;TX=ox-px*Z;TY=oy-py*Z;applyView();saveView();badge();
+}
+function pan(dx,dy){TX+=dx;TY+=dy;applyView();saveView();}
+function fitAll(){
+  var cv=document.getElementById('canvas'),map=document.getElementById('map');if(!cv||!map)return;
+  var cw=cv.clientWidth,ch=cv.clientHeight,mw=map.offsetWidth,mh=map.offsetHeight;
+  Z=Math.min(ZMAX,Math.max(ZMIN,Math.min((cw-48)/mw,(ch-48)/mh)));TX=(cw-mw*Z)/2;TY=24;applyView();saveView();badge();
+}
+function isUI(t){return t&&t.closest&&t.closest('textarea,input,button,select,a,[data-ed],.leaf,.phase,.kbox,.root,.stage,.adds');}
+document.addEventListener('wheel',function(e){
+  var cv=document.getElementById('canvas');if(!cv||!cv.contains(e.target))return;
+  e.preventDefault();
+  if(e.ctrlKey){if(inGesture)return;var dy=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?400:1);dy=Math.max(-20,Math.min(20,dy));setZoom(Z*Math.exp(-dy*0.006),e.clientX,e.clientY);} /* ピンチ・Ctrl＋ホイール：1回で動く量に上限 */
+  else pan(-e.deltaX,-e.deltaY);                                        /* 2本指でなぞる */
+},{passive:false});
+var gBase=1,inGesture=false;
+document.addEventListener('gesturestart',function(e){var cv=document.getElementById('canvas');if(cv&&cv.contains(e.target)){e.preventDefault();gBase=Z;inGesture=true;}},{passive:false});
+document.addEventListener('gestureend',function(){inGesture=false;});
+document.addEventListener('gesturechange',function(e){var cv=document.getElementById('canvas');if(cv&&cv.contains(e.target)){e.preventDefault();setZoom(gBase*Math.pow(e.scale,0.6),e.clientX,e.clientY);}},{passive:false});
+var drag=null;
+document.addEventListener('pointerdown',function(e){var cv=document.getElementById('canvas');if(!cv||!cv.contains(e.target)||isUI(e.target)||e.button!==0)return;
+  drag={x:e.clientX,y:e.clientY,id:e.pointerId};cv.classList.add('dragging');try{cv.setPointerCapture(e.pointerId);}catch(_){}});
+document.addEventListener('pointermove',function(e){if(!drag||e.pointerId!==drag.id)return;pan(e.clientX-drag.x,e.clientY-drag.y);drag.x=e.clientX;drag.y=e.clientY;});
+function endDrag(){if(!drag)return;drag=null;var cv=document.getElementById('canvas');if(cv)cv.classList.remove('dragging');}
+document.addEventListener('pointerup',endDrag);document.addEventListener('pointercancel',endDrag);
+document.addEventListener('dblclick',function(e){var cv=document.getElementById('canvas');if(cv&&cv.contains(e.target)&&!isUI(e.target))fitAll();});
+
+/* ---------- フリーメモ（台本の外・自由に書く欄。提出に含める） ---------- */
+var MKEY='talkmap-memo-ui';
+function memoUI(){try{return JSON.parse(localStorage.getItem(MKEY)||'{}')||{};}catch(e){return {};}}
+function memoUIsave(o){try{localStorage.setItem(MKEY,JSON.stringify(o));}catch(e){}}
+function memoSync(){var t=document.getElementById('memoText');if(t)t.value=draft.memo||'';}
+function memoShow(on){var u=memoUI();u.open=!!on;u.min=false;memoUIsave(u);buildMemo();if(on){var t=document.getElementById('memoText');if(t)t.focus();}}
+function buildMemo(){
+  var u=memoUI(),p=document.getElementById('memoPad');
+  if(!u.open){if(p)p.remove();return;}
+  if(!p){p=document.createElement('section');p.id='memoPad';p.className='memopad';p.setAttribute('aria-label','フリーメモ');
+    var h=document.createElement('div');h.className='mh';var s=document.createElement('span');s.textContent='📝 フリーメモ ';var sm=document.createElement('small');sm.textContent='（ここをつかんで移動）';s.appendChild(sm);h.appendChild(s);
+    memoDrag(p,h);
+    var mb=document.createElement('button');mb.type='button';mb.id='memoMin';mb.addEventListener('click',function(){var o=memoUI();o.min=!o.min;memoUIsave(o);buildMemo();});h.appendChild(mb);
+    var cb=document.createElement('button');cb.type='button';cb.textContent='閉じる';cb.addEventListener('click',function(){memoShow(false);});h.appendChild(cb);
+    p.appendChild(h);
+    var t=document.createElement('textarea');t.id='memoText';t.placeholder='項目に入らない話・気づいたこと・言われたことなど、自由に書けます';
+    t.addEventListener('input',function(){draft.memo=t.value;saveDraft();});
+    t.addEventListener('mouseup',function(){var o=memoUI();o.h=t.offsetHeight;o.w=t.offsetWidth;memoUIsave(o);memoClamp(p);});
+    if(u.h)t.style.height=u.h+'px';if(u.w)t.style.width=u.w+'px';p.appendChild(t);
+    var n=document.createElement('p');n.className='mn';n.textContent='自動で残ります。「田中さんに提出」で一緒に送られます。';p.appendChild(n);
+    document.body.appendChild(p);memoSync();memoPlace(p);}
+  p.classList.toggle('min',!!u.min);document.getElementById('memoMin').textContent=u.min?'広げる':'たたむ';
+}
+function memoPlace(p){var u=memoUI();if(u.x==null||u.y==null)return;p.style.left=u.x+'px';p.style.top=u.y+'px';p.style.bottom='auto';memoClamp(p);}
+function memoClamp(p){if(!p||p.style.bottom!=='auto')return;var r=p.getBoundingClientRect(),x=Math.min(Math.max(4,r.left),Math.max(4,innerWidth-r.width-4)),y=Math.min(Math.max(4,r.top),Math.max(4,innerHeight-44));p.style.left=x+'px';p.style.top=y+'px';}
+function memoDrag(p,h){var d=null;
+  h.addEventListener('pointerdown',function(e){if(e.button!==0||e.target.closest('button'))return;var r=p.getBoundingClientRect();d={dx:e.clientX-r.left,dy:e.clientY-r.top,id:e.pointerId};
+    p.style.left=r.left+'px';p.style.top=r.top+'px';p.style.bottom='auto';p.classList.add('moving');try{h.setPointerCapture(e.pointerId);}catch(_){}e.preventDefault();});
+  h.addEventListener('pointermove',function(e){if(!d||e.pointerId!==d.id)return;p.style.left=(e.clientX-d.dx)+'px';p.style.top=(e.clientY-d.dy)+'px';memoClamp(p);});
+  function end(){if(!d)return;d=null;p.classList.remove('moving');var r=p.getBoundingClientRect(),o=memoUI();o.x=Math.round(r.left);o.y=Math.round(r.top);memoUIsave(o);}
+  h.addEventListener('pointerup',end);h.addEventListener('pointercancel',end);
+  h.addEventListener('dblclick',function(e){if(e.target.closest('button'))return;var o=memoUI();delete o.x;delete o.y;memoUIsave(o);p.style.left='';p.style.top='';p.style.bottom='';});}
+addEventListener('resize',function(){memoClamp(document.getElementById('memoPad'));});
+buildZoomCtl();buildMemo();
+
+function rel(map,e){var m=map.getBoundingClientRect(),r=e.getBoundingClientRect(),k=(map.offsetWidth&&m.width)?m.width/map.offsetWidth:1;if(!k)k=1;
+  return{l:(r.left-m.left)/k,r:(r.right-m.left)/k,t:(r.top-m.top)/k,b:(r.bottom-m.top)/k,cy:((r.top+r.bottom)/2-m.top)/k};}
+function link(map,svg,a,b,col,w,op,yA){
+  var A=rel(map,a),B=rel(map,b),d;var ay=yA==null?A.cy:A.t+yA;
+  if(B.l>=A.r-2){var k=Math.max(12,(B.l-A.r)/2);d='M'+A.r+' '+ay+' C'+(A.r+k)+' '+ay+' '+(B.l-k)+' '+B.cy+' '+B.l+' '+B.cy;}
+  else{var x=A.l+20,r=Math.min(10,Math.max(0,B.l-x));d='M'+x+' '+A.b+' L'+x+' '+(B.cy-r)+' Q'+x+' '+B.cy+' '+(x+r)+' '+B.cy+' L'+B.l+' '+B.cy;}
+  var p=document.createElementNS(NS,'path');p.setAttribute('d',d);p.setAttribute('stroke',col);p.setAttribute('stroke-width',w);p.setAttribute('stroke-opacity',op);svg.appendChild(p);
+}
+function parOf(k){var p=k.parentElement;return (p&&p.classList.contains('rcol'))?p.previousElementSibling:k.previousElementSibling;}
+var drawT;function scheduleDraw(){cancelAnimationFrame(drawT);drawT=requestAnimationFrame(draw);}
+function draw(){
+  var map=document.getElementById('map');if(!map)return;var svg=map.querySelector('svg.wires'),root=document.getElementById('root');
+  svg.textContent='';svg.setAttribute('width',map.scrollWidth);svg.setAttribute('height',map.scrollHeight);
+  var cs=getComputedStyle(document.documentElement),muted=cs.getPropertyValue('--muted').trim(),inp=cs.getPropertyValue('--inp').trim(),dzc=cs.getPropertyValue('--dz').trim();
+  map.querySelectorAll('.branch').forEach(function(br){
+    var ph=br.querySelector('.phase'),col=getComputedStyle(ph).backgroundColor;
+    link(map,svg,root,ph,muted,2.5,'.7');
+    if(br.classList.contains('closed'))return;
+    br.querySelectorAll('.leaves > .leaf, .leaves > .frow > .leaf').forEach(function(lf){link(map,svg,ph,lf,col,1.6,'.55');});
+    br.querySelectorAll('.vkids').forEach(function(k){var par=k.previousElementSibling;if(!par)return;
+      k.querySelectorAll(':scope > .leaf').forEach(function(v){link(map,svg,par,v,col,1.6,'.55');});});
+    br.querySelectorAll('.subs').forEach(function(k){var par=parOf(k);if(!par)return;
+      var pc=par.classList.contains('doubt')?dzc:par.classList.contains('field')?inp:col;k.querySelectorAll(':scope > .frow > .leaf').forEach(function(s){link(map,svg,par,s,pc,2,'.8');});});
+    br.querySelectorAll('.kids').forEach(function(k){
+      var par=parOf(k);if(!par)return;
+      var kc=par.closest&&par.closest('.doubt')?dzc:inp;k.querySelectorAll(':scope > .knode > .kbox').forEach(function(kb){link(map,svg,par,kb,kc,2,'.8');});
+    });
+  });
+}
+window.addEventListener('resize',scheduleDraw);
+document.addEventListener('fullscreenchange',function(){if(!editing||!dirty())render();else scheduleDraw();});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(scheduleDraw);
+try{window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',scheduleDraw);}catch(e){}
+new MutationObserver(scheduleDraw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+
+/* ---------- 提出 ---------- */
+function cleanTree(list){return (list||[]).filter(function(n){return (n.t||'').trim()||(n.c&&n.c.length);}).map(function(n){return{t:(n.t||'').trim(),c:cleanTree(n.c)};});}
+async function submit(){
+  var m=document.getElementById('submsg'),b=document.getElementById('submitBtn');m.className='msg';
+  if(!draft.customer.trim()){m.className='msg err';m.textContent='お客様のお名前を入れてください。';return;}
+  if(!extWho().trim()){m.className='msg err';m.textContent='担当（あなたのお名前）を入れてください。';return;}
+  var labels={},answers={},tree={};fields().forEach(function(f){labels[f.id]=f.text;answers[f.id]=draft.answers[f.id]||'';var t=cleanTree(draft.tree[f.id]);if(t.length)tree[f.id]=t;});
+  labels.judge='審査の判定（自動）';answers.judge=judgeText(judge());
+  labels.memo='フリーメモ';answers.memo=(draft.memo||'').trim();
+  b.disabled=true;m.textContent='送っています…';
+  try{
+    var ts=Date.now();
+    var sid=ts.toString(36)+Math.random().toString(36).slice(2,8);
+    var res=await fetch(EXT.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:EXT.key,id:sid,who:extWho().trim(),ts:ts,customer:draft.customer.trim(),date:draft.date.trim(),labels:labels,answers:answers,tree:tree})});
+    var rj=await res.json();if(!rj||!rj.ok)throw {code:(rj&&rj.err)||'ng'};
+    draft={customer:'',date:'',answers:{},tree:{}};try{localStorage.removeItem(DKEY);}catch(e){}memoSync();
+    lastMsg=['ok','提出しました。KPIシートの「顧客ヒアリングシート」に入りました。'];render();
+  }catch(e){
+    b.disabled=false;m.className='msg err';
+    m.textContent=(e&&e.code==='invalid_argument')?'提出する権限がありません。田中さんに、このページの共有で書き込みできる権限をもらってください。':(e&&e.code==='quota_exceeded')?'保存できる量がいっぱいです。田中さんに連絡してください。':'送れませんでした。少し待ってから、もう一度押してください。';
+  }
+}
+function treeList(list){var ul=el('ul','tree');list.forEach(function(n){var li=el('li',null,n.t||'（空欄）');if(n.c&&n.c.length)li.appendChild(treeList(n.c));ul.appendChild(li);});return ul;}
+function sheetItem(s,ownerView,names){
+  var it=el('div','item');var hb=el('button');hb.type='button';
+  hb.appendChild(el('span','d',fmt(s.ts)));hb.appendChild(el('span','c',s.customer||'（名前なし）'));
+  if(s.date)hb.appendChild(el('span','d','商談日 '+s.date));
+  if(ownerView)hb.appendChild(el('span',null,'担当：'+((names[s.by]&&names[s.by].name)||'セールス')));
+  var body=el('div','body');body.hidden=true;var dl=el('dl');
+  Object.keys(s.labels||{}).forEach(function(k){dl.appendChild(el('dt',null,s.labels[k]));var dd=el('dd');dd.appendChild(el('div',null,(s.answers&&s.answers[k])||'—'));if(s.tree&&s.tree[k]&&s.tree[k].length)dd.appendChild(treeList(s.tree[k]));dl.appendChild(dd);});
+  body.appendChild(dl);
+  if(ownerView){var del=btn('btn danger','この提出を消す',async function(){if(!del.dataset.sure){del.dataset.sure='1';del.textContent='本当に消す（元に戻せません）';return;}
+      try{await db.doc(s.path).delete();it.remove();}catch(e){del.textContent='消せませんでした';}});del.style.marginTop='8px';body.appendChild(del);}
+  hb.addEventListener('click',function(){body.hidden=!body.hidden;});
+  it.appendChild(hb);it.appendChild(body);return it;
+}
+async function showMine(){
+  var l=document.getElementById('minelist');l.textContent='読み込み中…';
+  try{var q=await db.collection('submissions/'+uid+'/sheets').orderBy('ts','desc').limit(30).get();l.textContent='';
+    if(q.empty){l.textContent='まだ提出したものはありません。';return;}
+    q.docs.forEach(function(d){var s=d.data();s.path='submissions/'+uid+'/sheets/'+d.id;l.appendChild(sheetItem(s,false,{}));});
+  }catch(e){l.textContent='読み込めませんでした。';}
+}
+async function renderInbox(box){
+  box.textContent='';var hd=el('div','inhead');
+  hd.appendChild(el('span','sub','田中さんだけに見えています'));
+  hd.appendChild(btn('btn','最新にする',function(){renderInbox(box);}));box.appendChild(hd);
+  var l=el('div','list');l.textContent='読み込み中…';box.appendChild(l);
+  var timer=setTimeout(function(){if(l.textContent==='読み込み中…')l.textContent='まだ読み込めていません。少し待ってから「最新にする」を押してください。';},10000);
+  try{
+    var people=await db.collection('submissions').get();var all=[];
+    for(var i=0;i<people.docs.length;i++){var pid=people.docs[i].id;
+      var q=await db.collection('submissions/'+pid+'/sheets').orderBy('ts','desc').limit(100).get();
+      q.docs.forEach(function(d){var s=d.data();s.path='submissions/'+pid+'/sheets/'+d.id;all.push(s);});}
+    clearTimeout(timer);all.sort(function(a,b){return b.ts-a.ts;});l.textContent='';
+    if(!all.length){l.textContent='まだ提出はありません。セールスが「提出する」を押すと、ここに並びます。';return;}
+    var names={};try{names=await user.profiles(all.map(function(s){return s.by;}).filter(function(v,i,a){return a.indexOf(v)===i;}))||{};}catch(e){}
+    box.querySelector('.sub').textContent=all.length+'件・田中さんだけに見えています';
+    all.forEach(function(s){l.appendChild(sheetItem(s,true,names));});
+  }catch(e){clearTimeout(timer);l.textContent='読み込めませんでした。「最新にする」を押してください。';}
+}
+
+/* ---------- 台本の保存（新しい版として公開） ---------- */
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function buildDoc(){
+  var reset='';var hs=document.head&&document.head.querySelector('style');if(hs)reset=hs.textContent;
+  var css=document.getElementById('page-style').textContent;
+  var js=document.getElementById('app-script').textContent;
+  var json=JSON.stringify(C,null,1).replace(/</g,'\\u003c');
+  var font=document.querySelector('link[href*="fonts.googleapis"]');
+  return '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>'+reset+'</style></head><body>'+
+    '<title>'+esc(document.title)+'</title>\n<meta name="claude:viewport-fit-sides" content="cover">\n'+
+    (font?'<link rel="stylesheet" href="'+font.getAttribute('href')+'">\n':'')+
+    '<style id="page-style">'+css+'</style>\n\n<div id="app"></div>\n\n<script type="application/json" id="content">\n'+json+'\n<\/script>\n\n<script id="app-script">'+js+'<\/script>\n</body></html>';
+}
+async function publish(auto){
+  var m=document.getElementById('pubmsg')||{};m.textContent='保存しています…';
+  try{await art.publish(buildDoc());SAVED=clone(C);m.textContent='保存しました';var ob=document.getElementById('saveErr');if(ob)ob.remove();if(auto)toast('自動で保存しました');updateBar();}
+  catch(e){
+    var c=e&&e.code;
+    if(c==='conflict')m.textContent='この画面を開いたあとに新しい版が出たため、今の変更は保存されていません。';
+    else if(c==='not_writer'||c==='not_granted'||c==='not_declared'||c==='capability_disabled'){m.textContent='この画面からは保存できません。';}
+    else if(c==='rate_limited')m.textContent='続けて保存しすぎました。少し待ってから押してください。';
+    else m.textContent='保存できませんでした。もう一度押してください。';
+    var bn=document.getElementById('saveErr');if(!bn){bn=el('div','saveerr');bn.id='saveErr';bn.setAttribute('role','alert');document.body.appendChild(bn);}
+    bn.textContent='⚠ 保存できていません。'+m.textContent+'ページを読み込み直してから、もう一度直してください。';
+  }
+}
+
+/* 注意は話すことの右へ・結果入力は台本の外へ（一度だけ） */
+function migrate(){
+  if(C.notesSide)return false;
+  if(!C.after){C.after=[];C.branches.forEach(function(b){b.items=b.items.filter(function(it){if(it.k==='field'&&(it.id==='result'||it.id==='memo')){C.after.push(it);return false;}return true;});});}
+  var OV=[['現役のAI動画クリエイター」は必ず言う',['「まず僕の自己紹介']],['本当のことだけ話す。稼いだ金額',['「まず僕の自己紹介']],['時間を聞いた後のこのセリフ',['「じゃあ今日の流れとしては']],['講座の案内もあることは',['「で、今日僕が説明する副業']],['広告のどこが気になりましたか',['「〇〇さんのことも']],['お店・会社をやっている人には',['パソコンの有無']],['1つずつ相づち',['「〇〇さんのことも']],['他の副業を全部否定しない',['〇〇さんが興味ある']],['自分のことと、ヒアリングで聞いたことに置きかえる',['「ここまで、いろんな副業']],['動画の中の金額は話さない',['②カズマルさん']],['会社やスクールの名前は出さない',['⑤僕自身']],['まだブイプロNEXTの話をしない',['「それが…AI動画編集']],['時間と金額は例',['「ちょっと想像してみてください']],['サポーターはつかない。他の講座は案内しない',['「一人で止まらない']],['今日決めないと損」と急がせない',['③24時間の早割']],['切り返しは押しつけない',['【クロージングで出やすい','【話を聞いたあと']]];
+  function ok(x){return x&&(x.k==='talk'||x.k==='key'||x.k==='field')&&!x.videos;}
+  C.branches.forEach(function(b){
+    function find(p){for(var j=0;j<b.items.length;j++){var x=b.items[j];if(ok(x)&&String(x.text||'').indexOf(p)===0)return x;}return null;}
+    var out=[],pend=[],last=null;
+    b.items.forEach(function(it){
+      if(it.k!=='note'){out.push(it);if(ok(it))last=it;return;}
+      var tg=null;OV.forEach(function(o){if(!tg&&String(it.text||'').indexOf(o[0])>=0){o[1].forEach(function(p){if(!tg)tg=find(p);});}});
+      tg=tg||last;
+      if(!tg){pend.push(it);return;}
+      (tg.subs=tg.subs||[]).push(it);
+    });
+    if(pend.length){var f=out.filter(ok)[0];if(f){f.subs=f.subs||[];pend.forEach(function(n){f.subs.push(n);});}else out=out.concat(pend);}
+    b.items=out;
+  });
+  C.notesSide=1;return true;
+}
+migrate();
+render();
+(async function(){
+  if(!window.claude||!window.claude.use)return;
+  try{user=await window.claude.use('user');}catch(e){}
+  try{db=await window.claude.use('db');}catch(e){}
+  try{art=await window.claude.use('artifact');}catch(e){}
+  if(user){try{isOwner=(await user.isOwner())||false;}catch(e){} try{uid=await user.id();}catch(e){}}
+  if(!uid)db=null;
+  canPublish=!!(isOwner&&art);
+  if(canPublish)editing=true;
+  render();
+  if(canPublish&&dirty())autoSave();
+})();
+})();
+</script>
+</body></html>
