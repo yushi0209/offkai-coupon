@@ -2549,7 +2549,7 @@ svg.wires path{fill:none}
 <script id="app-script">
 var EXT={url:"https://script.google.com/macros/s/AKfycbwvBrUtkvwoRQgTUeq162Gk7mXM3P_IbDJ0qo2IXOYWcyzkV2nKGrnubA31MhPBuDbsUw/exec",key:"YhSuy85YwRufZv71pbyYu9e8"};
 function extWho(){try{return localStorage.getItem('talkmap-who')||'';}catch(e){return '';}}
-function extWhoBox(){var d=el('div');var l=el('label',null,'担当（あなたのお名前）');l.htmlFor='ext-who';var i=el('input');i.id='ext-who';i.placeholder='例：山田';i.value=extWho();i.addEventListener('input',function(){try{localStorage.setItem('talkmap-who',i.value);}catch(e){}});d.appendChild(l);d.appendChild(i);return d;}
+function extWhoBox(){var c=function(t){return document.createElement(t);};var d=c('div');var l=c('label');l.textContent='担当（あなたのお名前）';l.htmlFor='ext-who';var i=c('input');i.id='ext-who';i.placeholder='例：山田';i.value=extWho();i.addEventListener('input',function(){try{localStorage.setItem('talkmap-who',i.value);}catch(e){}});d.appendChild(l);d.appendChild(i);return d;}
 (function(){
 var SAVED=JSON.parse(document.getElementById('content').textContent);
 var openP=null,lastMsg=null,showEdit=false;
