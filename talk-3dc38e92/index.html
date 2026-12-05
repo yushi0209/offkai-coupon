@@ -70,6 +70,15 @@ button:focus-visible,textarea:focus-visible,input:focus-visible,select:focus-vis
 .drawer .leaf.field{background:var(--inps);border:2px solid var(--inp);width:100%;max-width:none;padding:10px 12px}
 .drawer .rcol{padding-left:22px;width:100%}
 .drawer .fold{display:none}
+.toc{position:absolute;left:10px;top:10px;z-index:6;width:240px;max-height:calc(100% - 20px);overflow:auto;background:var(--card);border:1.5px solid var(--line);border-radius:12px;box-shadow:0 8px 22px rgba(15,20,30,.14);padding:6px;cursor:default;overscroll-behavior:contain}
+.toc .th{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700;padding:2px 4px 4px 8px}
+.toc .th button{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:2px 12px;cursor:pointer;font-size:.85rem}
+.toc button.ti{display:flex;gap:8px;width:100%;text-align:left;border:0;background:none;padding:6px 8px;border-radius:8px;cursor:pointer;font-size:.92rem;line-height:1.35}
+.toc button.ti:hover{background:var(--bg)}
+.toc .ti i{flex:0 0 10px;height:10px;border-radius:50%;margin-top:5px}
+.toc .ti small{display:block;color:var(--muted);font-size:.78rem}
+.toc.min{width:auto}
+.phase.flash{outline:4px solid var(--fg);outline-offset:4px}
 .help{margin:0 0 12px;padding-left:1.2em}
 .help li{margin-bottom:4px}
 .inhead{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
@@ -2886,7 +2895,7 @@ function render(focusId){
     br.appendChild(lv);map.appendChild(br);
   });
   if(editing){var nb=el('div','adds');nb.style.marginLeft='52px';nb.appendChild(btn(null,'＋場面を追加',function(){change(function(){C.branches.push({g:'g4',no:'',t:'',aim:'',items:[]});},'b'+C.branches.length);}));map.appendChild(nb);}
-  sc.appendChild(map);w.appendChild(sc);applyView(map);
+  sc.appendChild(map);sc.appendChild(tocEl());w.appendChild(sc);applyView(map);
 
 
   var zb=el('div','zoombadge');zb.id='zoomBadge';zb.hidden=true;w.appendChild(zb);
@@ -2896,6 +2905,27 @@ function render(focusId){
   if(focusId){var f=document.querySelector('[data-fid="'+focusId+'"]')||document.getElementById(focusId);if(f&&f.tagName==='TEXTAREA'){requestAnimationFrame(function(){focusBox(f);});}else if(f){f.focus();try{var rg=document.createRange();rg.selectNodeContents(f);rg.collapse(false);var s=getSelection();s.removeAllRanges();s.addRange(rg);}catch(e){}}}
 }
 
+/* ---------- 場面の目次：押すとその場面へ飛ぶ ---------- */
+function tocMin(){try{return localStorage.getItem('talkmap-toc')==='min';}catch(e){return false;}}
+function tocEl(){
+  var min=tocMin(),t=el('nav','toc'+(min?' min':''));t.setAttribute('aria-label','場面の目次');
+  var h=el('div','th');h.appendChild(el('span',null,'目次'));
+  h.appendChild(btn(null,min?'開く':'たたむ',function(){try{localStorage.setItem('talkmap-toc',min?'open':'min');}catch(e){}render();}));t.appendChild(h);
+  if(min)return t;
+  C.branches.forEach(function(b,bi){
+    var x=btn('ti','',function(){jumpTo(bi);},(b.no||'')+' '+(b.t||''));
+    var dot=el('i');dot.style.background='var(--'+String(b.g||'g1').replace('g','p')+')';x.appendChild(dot);
+    var s=el('span');if(b.no)s.appendChild(el('small',null,b.no));s.appendChild(document.createTextNode(b.t||'（名前なし）'));x.appendChild(s);
+    t.appendChild(x);});
+  return t;
+}
+function jumpTo(bi){
+  if(closed[bi]){closed[bi]=false;render();}
+  var map=document.getElementById('map'),br=map&&map.querySelectorAll('.branch')[bi];if(!br)return;
+  var ph=br.querySelector('.phase'),r=rel(map,ph),tc=document.querySelector('.toc'),lw=(tc?tc.offsetWidth+20:0)+16;
+  TX=lw-r.l*Z;TY=16-r.t*Z;applyView();saveView();scheduleDraw();
+  ph.classList.add('flash');setTimeout(function(){ph.classList.remove('flash');},1200);
+}
 /* ---------- 見本動画 ---------- */
 function videoRow(it,arr,ii){
   var row=el('div','frow');
@@ -3049,9 +3079,10 @@ function fitAll(){
   var cw=cv.clientWidth,ch=cv.clientHeight,mw=map.offsetWidth,mh=map.offsetHeight;
   Z=Math.min(ZMAX,Math.max(ZMIN,Math.min((cw-48)/mw,(ch-48)/mh)));TX=(cw-mw*Z)/2;TY=24;applyView();saveView();badge();
 }
-function isUI(t){return t&&t.closest&&t.closest('textarea,input,button,select,a,[data-ed],.leaf,.phase,.kbox,.root,.stage,.adds');}
+function isUI(t){return t&&t.closest&&t.closest('textarea,input,button,select,a,[data-ed],.leaf,.phase,.kbox,.root,.stage,.adds,.toc');}
 document.addEventListener('wheel',function(e){
   var cv=document.getElementById('canvas');if(!cv||!cv.contains(e.target))return;
+  if(e.target.closest&&e.target.closest('.toc'))return;
   e.preventDefault();
   if(e.ctrlKey){if(inGesture)return;var dy=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?400:1);dy=Math.max(-20,Math.min(20,dy));setZoom(Z*Math.exp(-dy*0.006),e.clientX,e.clientY);} /* ピンチ・Ctrl＋ホイール：1回で動く量に上限 */
   else pan(-e.deltaX,-e.deltaY);                                        /* 2本指でなぞる */
